@@ -2104,7 +2104,7 @@ function buildMath(body,wrap){var q=genMath(effTier(),CH.cfg.force);CH.data=q;CH
  body.innerHTML=listenTag("Escucha el reto")+'<div class="vrow" id="chVis"></div>'+
   (countable?'<div class="chip teal" style="margin-top:6px">👆 Contaste: <b id="chCountN">0</b></div>':'');
  var vis=$("chVis");
- q.groups.forEach(function(g,gi){
+ (q.groups||[]).forEach(function(g,gi){
   if(gi>0&&q.op){var op=document.createElement("span");op.className="vop";op.textContent=q.op;vis.appendChild(op);}
   var gd=document.createElement("div");gd.className="vgroup";
   for(var i=0;i<g.n;i++){var s=document.createElement("span");
