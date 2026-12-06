@@ -1,4 +1,3 @@
-<script>
 /* =====================================================================
    MÓDULO 3D "CIUDAD TUERCA" — motor WebGL propio, embebido, sin CDN.
    mountWorld({container,progress,saveProgress,voice,onExit,onA1Complete,
@@ -579,5 +578,3 @@ function unmountWorld(){if(M){try{M.dispose();}catch(e){}M=null;}}
 function upgradeSpeed(){return M?M.upgradeSpeed():{ok:false,reason:"closed"};}
 return{mountWorld:mountWorld,unmountWorld:unmountWorld,upgradeSpeed:upgradeSpeed,isMounted:function(){return !!M;}};
 })();
-</script>
-
