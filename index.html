@@ -2285,9 +2285,9 @@ var MW_A1={gap:6,tiles:[1,2,3,5],startLine:"Tico se detuvo ante un canal de acei
 function machineLayout(){
  var cell=clamp(Math.min((W-36)/9,H*.082),28,58),left=(W-cell*9)/2,gapX=left+cell*1.5,bridgeY=H*.535;
  var trayIds=MW.items.filter(function(it){return MW.placed[it.id]===undefined;}),sum=trayIds.reduce(function(a,it){return a+it.value;},0),trayGap=5;
- var trayCell=clamp(Math.min(28,(W-24-trayGap*Math.max(0,trayIds.length-1))/Math.max(1,sum)),14,28);
+ var trayCell=28,available=W-24;while(trayCell>14){var trayWidthCheck=trayIds.reduce(function(a,it){return a+Math.max(52,it.value*trayCell+10);},0)+trayGap*Math.max(0,trayIds.length-1);if(trayWidthCheck<=available)break;trayCell-=1;}
  var widths=trayIds.map(function(it){return Math.max(52,it.value*trayCell+10);}),trayWidth=widths.reduce(function(a,v){return a+v;},0)+trayGap*Math.max(0,widths.length-1);
- var trayX=(W-trayWidth)/2,trayY=H-151,rects=[];
+ var trayX=(W-trayWidth)/2,trayY=H-192,rects=[];
  for(var i=0;i<trayIds.length;i++){rects.push({id:trayIds[i].id,x:trayX,y:trayY,w:widths[i],h:62,cell:trayCell});trayX+=widths[i]+trayGap;}
  return{cell:cell,left:left,gapX:gapX,gapW:MW_A1.gap*cell,bridgeY:bridgeY,tray:rects};
 }
