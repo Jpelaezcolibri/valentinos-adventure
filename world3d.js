@@ -415,7 +415,7 @@ function mountWorld(opts){
  function lookMove(e){if(look.id===-1)return;var t=null;
   if(e.changedTouches){for(var i=0;i<e.changedTouches.length;i++)if(e.changedTouches[i].identifier===look.id)t=e.changedTouches[i];}else{t=e;if(t.pointerId!==undefined&&t.pointerId!==look.id)return;}
   if(!t)return;
-  st.yaw-=((t.clientX-look.lx)*0.0055);st.yaw=(st.yaw+Math.PI*8)%(Math.PI*2);
+  st.yaw=((st.yaw-(t.clientX-look.lx)*0.0055)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
   st.pitch=clamp(st.pitch-(t.clientY-look.ly)*0.0042,-1.05,1.05);
   look.lx=t.clientX;look.ly=t.clientY;if(e.preventDefault)e.preventDefault();}
  function lookEnd(e){if(e&&e.pointerId!==undefined&&look.id!==e.pointerId)return;look.id=-1;}
