@@ -417,7 +417,7 @@ function mountWorld(opts){
  function lookStart(e){if(e.pointerType==="mouse"&&e.button!==0)return;var t=e.changedTouches?e.changedTouches[0]:e;look.id=t.pointerId!==undefined?t.pointerId:(t.identifier!==undefined?t.identifier:"m");look.lx=t.clientX;look.ly=t.clientY;if(t.pointerId!==undefined){look.pointers[t.pointerId]={x:t.clientX,y:t.clientY};var ids=Object.keys(look.pointers);if(ids.length===2){var a=look.pointers[ids[0]],b=look.pointers[ids[1]];look.pinch=Math.hypot(a.x-b.x,a.y-b.y);}if(e.currentTarget&&e.currentTarget.setPointerCapture)try{e.currentTarget.setPointerCapture(t.pointerId);}catch(err){}}if(e.preventDefault)e.preventDefault();}
  function lookMove(e){if(e.pointerId!==undefined){var p=look.pointers[e.pointerId];if(!p)return;var ids=Object.keys(look.pointers);if(ids.length>1&&st.cameraMode==="third"){p.x=e.clientX;p.y=e.clientY;var a=look.pointers[ids[0]],b=look.pointers[ids[1]],dist=Math.hypot(a.x-b.x,a.y-b.y);if(look.pinch)st.cameraDistance=clamp(st.cameraDistance+(look.pinch-dist)*0.018,2.8,8.5);look.pinch=dist;if(e.preventDefault)e.preventDefault();return;}var dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;st.yaw=((st.yaw-dx*0.0055)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);st.pitch=clamp(st.pitch-dy*0.0042,-1.05,1.05);look.lx=e.clientX;look.ly=e.clientY;if(e.preventDefault)e.preventDefault();return;}
   if(look.id===-1)return;var t=null;if(e.changedTouches){for(var i=0;i<e.changedTouches.length;i++)if(e.changedTouches[i].identifier===look.id)t=e.changedTouches[i];}else t=e;if(!t)return;st.yaw=((st.yaw-(t.clientX-look.lx)*0.0055)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);st.pitch=clamp(st.pitch-(t.clientY-look.ly)*0.0042,-1.05,1.05);look.lx=t.clientX;look.ly=t.clientY;if(e.preventDefault)e.preventDefault();}
- function lookEnd(e){if(e&&e.pointerId!==undefined){delete look.pointers[e.pointerId];var ids=Object.keys(look.pointers);look.id=ids.length?Number(ids[0]):-1;if(ids.length){var p=look.pointers[ids[0]];look.lx=p.x;look.ly=p.y;}look.pinch=0;return;}look.id=-1;}
+ function lookEnd(e){if(e&&e.pointerId!==undefined){delete look.pointers[e.pointerId];var ids=Object.keys(look.pointers);look.id=ids.length?Number(ids[0]):-1;if(ids.length){var p=look.pointers[ids[0]];look.lx=p.x;look.ly=p.y;}look.pinch=0;persist();return;}look.id=-1;}
  function pdownStick(e){if(e.pointerType!=="touch")stickStart(e);}
  function pmoveWin(e){if(e.pointerType!=="touch"&&stick.active)stickMove(e);}
  function pupWin(e){if(e.pointerType!=="touch")stickEnd();}
@@ -447,7 +447,7 @@ function mountWorld(opts){
  function onBSay(){if(opts.voice)opts.voice("El canal tiene seis casillas. Cubre las seis con las piezas. Puedes usar cinco más uno, o tres más dos más uno.");}
  function onMouse(){if(document.pointerLockElement===canvas)document.exitPointerLock();else if(canvas.requestPointerLock)canvas.requestPointerLock();}
  function onMute(){if(opts.onToggleMute)opts.onToggleMute();}
- function onExit(){if(opts.onExit)opts.onExit();}
+ function onExit(){persist();if(opts.onExit)opts.onExit();}
  actBtn.addEventListener("click",onAct);jumpBtn.addEventListener("click",onJump);speedBtn.addEventListener("click",onUpgrade);
  bClose.addEventListener("click",onBClose);bTest.addEventListener("click",onBTest);
  bClear.addEventListener("click",onBClear);bSay.addEventListener("click",onBSay);
