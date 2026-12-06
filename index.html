@@ -373,23 +373,71 @@ select{font-family:inherit;font-weight:600;font-size:13.5px;padding:8px 11px;bor
 @media(max-height:700px){.builderWrap{gap:6px;padding-top:4px}.builderIntro,.builderBoard,.builderPalette{padding:8px}.builderGrid{width:min(100%,340px);gap:5px}.buildSlot{min-height:48px}}
 
 
-/* Planeta de las Máquinas — Entrega 1: A1 */
-#scr-machineworld{background:transparent;pointer-events:none;overflow:hidden}
-#scr-machineworld>*{pointer-events:auto}
-.mwTop{position:absolute;top:calc(8px + env(safe-area-inset-top));left:10px;right:10px;display:flex;align-items:flex-start;gap:8px;z-index:12}
-.mwBack{width:46px;height:46px;flex:0 0 46px}
-.mwHead{flex:1;min-width:0;background:rgba(255,253,247,.94);border:2.5px solid #fff;border-radius:17px;padding:7px 11px;box-shadow:var(--sh)}
-.mwTitle{font-size:clamp(14px,2.7vw,19px);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mwPrompt{font-size:clamp(12px,2.3vw,15px);line-height:1.25;color:#36546e;font-weight:600;margin-top:3px}
-.mwProgress{flex:0 0 auto}
-.mwTrayLabel{position:absolute;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));text-align:center;color:#fff;font-weight:700;font-size:clamp(12px,2vw,15px);text-shadow:0 2px 4px rgba(15,28,48,.8);pointer-events:none}
-#mwTry{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));width:min(48vw,220px);min-height:64px;z-index:16}
-.mwResult{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(14,25,48,.55);pointer-events:auto}
-.mwResult.on{display:flex}
-.mwResultCard{width:min(92vw,460px);padding:22px;text-align:center}
-.mwResultCard h2{font-size:clamp(23px,5vw,32px);margin-bottom:9px}
-.mwResultCard p{font-size:clamp(15px,3vw,18px);line-height:1.4;margin-bottom:16px;color:var(--ink2)}
-@media(max-width:640px){.mwTop{left:8px;right:8px;gap:6px}.mwHead{padding:6px 8px}.mwBack{width:42px;height:42px;flex-basis:42px}.mwTrayLabel{bottom:calc(86px + env(safe-area-inset-bottom))}#mwTry{min-height:58px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom))}}
+/* Planeta de las Máquinas · recorrido 3D por etapas */
+#scr-machineworld{background:#17394d;overflow:hidden;touch-action:none}
+#w3canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;touch-action:none}
+#w3look{position:absolute;right:0;bottom:0;width:58vw;height:66vh;z-index:2;touch-action:none}
+.w3Hud{position:absolute;top:calc(8px + env(safe-area-inset-top));left:9px;right:9px;z-index:10;display:flex;align-items:flex-start;gap:7px;pointer-events:none}
+.w3Hud>*{pointer-events:auto}
+.w3Hud .ib{width:44px;height:44px;min-width:44px}
+.w3Status{flex:1;min-width:0;background:rgba(255,253,247,.94);border:2px solid #fff;border-radius:16px;padding:6px 10px;box-shadow:var(--sh)}
+.w3Title{font-weight:700;font-size:clamp(13px,2.6vw,18px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w3Meta{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:3px}
+.w3Meta span{font-size:11px;font-weight:700;background:#e5f6f5;border-radius:99px;padding:3px 7px;white-space:nowrap}
+#w3money{background:#ffe7a1}
+#w3upgrade{max-width:142px;min-height:43px;padding:7px 10px;font-size:clamp(10px,2vw,13px);white-space:nowrap}
+#w3mute{width:42px;height:42px;min-width:42px}
+#w3goal{position:absolute;top:calc(68px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:8;width:min(92vw,560px);background:rgba(11,79,122,.88);border:2px solid rgba(255,255,255,.85);border-radius:14px;padding:7px 11px;color:#fff;text-align:center;font-weight:700;font-size:clamp(11px,2.2vw,14px);pointer-events:none}
+#w3prompt{position:absolute;top:calc(118px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-8px);z-index:9;opacity:0;pointer-events:none;background:rgba(255,253,247,.95);border:2px solid #fff;border-radius:99px;padding:7px 12px;box-shadow:var(--sh);font-size:12px;font-weight:700;transition:opacity .15s,transform .15s;white-space:nowrap}
+#w3prompt.on{opacity:1;transform:translate(-50%,0)}
+#w3promptName{margin-right:8px}
+#w3act{position:absolute;right:18px;bottom:calc(154px + env(safe-area-inset-bottom));z-index:9;min-width:78px;min-height:62px;border:3px solid #fff;border-radius:20px;background:linear-gradient(180deg,#FFD35C,#F5A623);box-shadow:0 5px 0 #C77E12;color:#5c3a00;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;touch-action:manipulation}
+#w3actIcon{font-size:22px}
+#w3jump{position:absolute;right:18px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:9;width:64px;height:64px;border:3px solid #fff;border-radius:50%;background:linear-gradient(180deg,#8C6FF0,#5B36A8);box-shadow:0 5px 0 #3c2776;color:#fff;font-size:23px;touch-action:manipulation}
+#w3stick{position:absolute;left:18px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:9;width:128px;height:128px;border:3px solid rgba(255,255,255,.94);border-radius:50%;background:rgba(11,79,122,.3);box-shadow:0 4px 16px rgba(0,0,0,.2);touch-action:none}
+#w3knob{position:absolute;left:50%;top:50%;width:48px;height:48px;border:3px solid #fff;border-radius:50%;background:linear-gradient(180deg,#B8F1EA,#17C3B2);transform:translate(-50%,-50%);pointer-events:none}
+#w3perf{position:absolute;left:12px;top:calc(62px + env(safe-area-inset-top));z-index:7;color:#fff;font-size:10px;text-shadow:0 1px 4px #123;background:rgba(12,35,55,.4);padding:3px 6px;border-radius:9px;pointer-events:none}
+#w3lockHint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;background:rgba(11,79,122,.85);color:#fff;padding:8px 12px;border-radius:12px;font-size:12px;opacity:0;pointer-events:none}
+#w3lockHint.on{opacity:1}
+#w3mouse{position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:9;display:none}
+#w3say{position:absolute;left:50%;bottom:calc(205px + env(safe-area-inset-bottom));transform:translate(-50%,8px);z-index:11;width:min(88vw,460px);display:flex;gap:9px;align-items:center;background:rgba(255,253,247,.96);border:2px solid #fff;border-radius:17px;padding:8px 11px;box-shadow:var(--sh);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
+#w3say.on{opacity:1;transform:translate(-50%,0)}
+#w3sayAv{width:36px;height:36px;flex:0 0 36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:19px}
+#w3sayTx{font-size:clamp(11px,2vw,14px);line-height:1.3}
+#w3build{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:calc(62px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom));background:rgba(9,30,49,.67)}
+#w3build.on{display:flex}
+.w3BuildCard{width:min(96vw,610px);max-height:100%;overflow:auto;background:#fffdf7;border:3px solid #fff;border-radius:22px;padding:12px;box-shadow:var(--sh);touch-action:pan-y}
+.w3BuildHead{display:flex;align-items:center;gap:8px}
+.w3BuildHead h2{font-size:clamp(17px,3.4vw,23px);flex:1}
+#w3bClose{width:40px;height:40px;border-radius:50%;background:#eef4f7;font-size:20px}
+#w3hint{min-height:24px;margin:6px 0;text-align:center;font-weight:700;font-size:13px;color:#36546e}
+#w3slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:8px 0}
+.w3slot{aspect-ratio:1;min-width:0;border:2px dashed #9eb4c4;border-radius:10px;background:#edf4f7;font-weight:700;font-size:clamp(12px,3vw,19px)}
+.w3slot.filled{border:2px solid #54ae61;background:#dff5dd;color:#fff}
+.w3slot.bad{animation:w3shake .22s linear 2;border-color:#e23d3d}
+.w3slot.hot{outline:3px solid #ffc93c}
+@keyframes w3shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+#w3tray{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.w3piece{min-height:48px;border:2px solid #fff;border-radius:12px;padding:6px 9px;color:#fff;font-weight:700;display:flex;align-items:center;gap:5px;box-shadow:0 3px 0 rgba(20,45,60,.22)}
+.w3piece.sel{outline:3px solid #ffc93c}.w3piece.used{opacity:.5}
+.w3piece .pl{font-size:17px}.w3piece .pips{display:flex;gap:2px}.w3piece i{width:6px;height:6px;border-radius:50%;background:#fff}
+.w3BuildActions{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:9px}
+.w3BuildActions .b{min-height:42px;padding:8px 12px;font-size:13px}
+#w3bSay{font-size:12px}
+#w3waypoint{position:absolute;top:calc(108px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:8;background:rgba(255,253,247,.91);border:1px solid #fff;border-radius:99px;padding:5px 10px;color:#174b70;font-size:11px;font-weight:700;white-space:nowrap;pointer-events:none}
+.w3Help{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;background:rgba(255,253,247,.78);border-radius:99px;padding:5px 8px;font-size:9px;font-weight:700;color:#36546e;white-space:nowrap;pointer-events:none}
+@media(min-width:621px){#w3mouse{display:inline-flex}.w3Help{font-size:11px;padding:6px 12px}}
+@media(max-width:620px){
+ .w3Hud{gap:4px;left:6px;right:6px}.w3Status{padding:5px 7px}.w3Meta span{font-size:9px;padding:3px 5px}
+ #w3upgrade{max-width:112px;padding:6px 7px;font-size:10px}.w3Hud .ib{width:39px;height:39px;min-width:39px}
+ #w3goal{top:calc(64px + env(safe-area-inset-top));font-size:10px}
+ #w3prompt{top:calc(105px + env(safe-area-inset-top));font-size:11px}
+ #w3say{bottom:calc(184px + env(safe-area-inset-bottom))}
+ #w3stick{width:112px;height:112px;left:12px;bottom:calc(18px + env(safe-area-inset-bottom))}
+ #w3knob{width:42px;height:42px}
+ #w3act{right:12px;bottom:calc(132px + env(safe-area-inset-bottom));min-width:70px;min-height:56px}
+ #w3jump{right:15px;bottom:calc(62px + env(safe-area-inset-bottom));width:58px;height:58px}
+}
 
 /* Ciudad de los Inventores — mundo abierto isométrico */
 #scr-openworld{background:transparent;pointer-events:none;overflow:hidden}
@@ -655,18 +703,41 @@ select{font-family:inherit;font-weight:600;font-size:13.5px;padding:8px 11px;bor
 </div>
 
 
-<div class="scr" id="scr-machineworld" aria-label="Planeta de las Máquinas, reto A1">
- <div class="mwTop">
-  <button class="ib mwBack" id="mwBack" aria-label="Volver al mapa">↩️</button>
-  <div class="mwHead"><div class="mwTitle">🤖 Planeta de las Máquinas · A1</div><div class="mwPrompt" id="mwPrompt">Tico se detuvo ante un canal de aceite. Ayúdalo a cruzar con un puente de seis cuadritos.</div></div>
-  <div class="chip amber mwProgress" id="mwProgress">A1</div>
+<div class="scr" id="scr-machineworld" aria-label="Planeta de las Máquinas, aventura 3D">
+ <canvas id="w3canvas" aria-label="Vista en primera persona del Planeta de las Máquinas"></canvas>
+ <div id="w3look" aria-label="Desliza para mover la cámara"></div>
+ <header class="w3Hud">
+  <button class="ib" id="w3exit" aria-label="Volver al mapa">↩️</button>
+  <div class="w3Status">
+   <div class="w3Title">🤖 Planeta de las Máquinas</div>
+   <div class="w3Meta"><span id="w3level">Etapa 1 / 3</span><span id="w3money">🪙 0</span><span id="w3speed">Velocidad 1.00×</span><span id="w3timer">⏱ Carrera</span></div>
+  </div>
+  <button class="b amber" id="w3upgrade" aria-label="Mejorar velocidad">🚀 Mejorar</button>
+  <button class="ib" id="w3mute" aria-label="Silenciar">🔊</button>
+ </header>
+ <div id="w3goal">Etapa 1/3: cubre las seis casillas del puente.</div>
+ <div id="w3waypoint">⬅ Chispa</div>
+ <div class="w3Help">Joystick / WASD para caminar · desliza para mirar · E para interactuar</div>
+ <div id="w3perf">WebGL · preparando</div><div id="w3lockHint">Mueve el ratón para mirar</div>
+ <button id="w3mouse" class="b sm ghost" aria-label="Activar control del ratón">🖱️ Mirar</button>
+ <div id="w3prompt"><span id="w3promptName">Chispa</span><span id="w3actIcon">💬</span><span id="w3actLabel">Hablar</span></div>
+ <div id="w3say"><div id="w3sayAv">✨</div><div id="w3sayTx"></div></div>
+ <div id="w3stick" aria-label="Joystick para caminar"><div id="w3knob"></div></div>
+ <button id="w3act" aria-label="Interactuar"><span id="w3actIconBtn">✋</span>Interactuar</button>
+ <button id="w3jump" aria-label="Saltar">⬆</button>
+ <div id="w3build">
+  <section class="w3BuildCard">
+   <div class="w3BuildHead"><h2>🌉 Construye el puente de Tico</h2><button id="w3bClose" aria-label="Cerrar">✕</button></div>
+   <p style="text-align:center;font-weight:600;font-size:13px">Elige una pieza y toca una casilla. Puedes quitarla si cambias de idea.</p>
+   <div id="w3hint">Cubre las seis casillas para que Tico cruce.</div>
+   <div id="w3slots"></div><div id="w3tray"></div>
+   <div class="w3BuildActions">
+    <button class="b ghost sm" id="w3clear">↺ Limpiar</button>
+    <button class="b blue sm" id="w3bSay">🔊 Escuchar</button>
+    <button class="b green sm" id="w3test">▶ Probar puente</button>
+   </div>
+  </section>
  </div>
- <div class="mwTrayLabel">Toca los remaches para contar. Arrastra las fichas al canal.</div>
- <button class="b green big" id="mwTry">▶ Probar</button>
- <div class="mwResult" id="mwResult"><div class="panel mwResultCard">
-  <h2>¡Tico cruzó!</h2><p>El puente cubrió el canal y una luz volvió a encenderse en Ciudad Tuerca.</p>
-  <button class="b blue" id="mwResultBack">Volver al mapa</button>
- </div></div>
 </div>
 
 <div class="scr" id="scr-openworld" aria-label="Ciudad de los Inventores, mundo abierto">
@@ -1082,7 +1153,7 @@ var SAVE_KEY="valentino_adventure_v14";
 function defSkills(){var o={};Object.keys(SKILL_NAMES).forEach(function(k){o[k]={ok:0,try:0};});return o;}
 function defSave(){return{v:14,xp:0,stars:[0,0,0,0,0],best:[0,0,0,0,0],coins:0,path:0,buildDone:[false,false,false,false,false],openWorld:{step:0,wood:0,stone:0,got:[],bridgeBuilt:false,completed:false,rewarded:false,player:{x:7.5,y:13.5}},badges:{},birds:{red:true,yellow:false,blue:false},
  counters:{launches:0,pigs:0,blocks:0,facts:0,gates:0,dailies:0,parties:0},skills:defSkills(),learn:{tier:0,streak:0,miss:0},factsSeen:[],ridSeen:[],
- machineWorld:{completedA1:false,attempts:0,unlocked:[]},
+ machineWorld:{completedA1:false,attempts:0,unlocked:[],stage:1,speedRank:0,collected:[],worldDone:false,bestTime:0,rewardedLevels:[],grid:[0,0,0,0,0,0]},
  daily:{date:"",done:[false,false,false]},party:{names:["Valentino","Amigo 1"],level:0,avatars:[]},
  set:{music:.5,sfx:.85,amb:.4,muted:false,voice:true,rate:.9,haptic:true,quality:"auto",diff:"auto",tut:false}};}
 var S=defSave();
@@ -1107,7 +1178,7 @@ function loadSave(){try{
   ensureOpenWorldSave();ensureMachineWorldSave();
  }
 }catch(e){S=defSave();}}
-function ensureMachineWorldSave(){var d=S.machineWorld||{};S.machineWorld={completedA1:!!d.completedA1,attempts:clamp(d.attempts|0,0,9999),unlocked:Array.isArray(d.unlocked)?d.unlocked.filter(function(x){return typeof x==="string";}):[]};}
+function ensureMachineWorldSave(){var d=S.machineWorld||{},done=!!d.completedA1;S.machineWorld={completedA1:done,attempts:clamp(d.attempts|0,0,9999),unlocked:Array.isArray(d.unlocked)?d.unlocked.filter(function(x){return typeof x==="string";}):[],stage:clamp(done?Math.max(2,d.stage|0):((d.stage|0)||1),1,3),speedRank:clamp(d.speedRank|0,0,3),collected:Array.isArray(d.collected)?d.collected.filter(function(x){return /^gear-[123]$/.test(x);}):[],worldDone:!!d.worldDone,bestTime:isFinite(d.bestTime)?Math.max(0,d.bestTime):0,rewardedLevels:Array.isArray(d.rewardedLevels)?d.rewardedLevels.filter(function(x){return [1,2,3].indexOf(x)>=0;}):[],grid:Array.isArray(d.grid)&&d.grid.length===6?d.grid.slice():[0,0,0,0,0,0]};}
 function ensureOpenWorldSave(){
  S.v=14;
  var d=S.openWorld||{};S.openWorld={step:clamp(d.step|0,0,5),wood:clamp(d.wood|0,0,5),stone:clamp(d.stone|0,0,2),got:Array.isArray(d.got)?d.got.filter(function(x){return typeof x==="string";}):[],bridgeBuilt:!!d.bridgeBuilt,completed:!!d.completed,rewarded:!!d.rewarded,player:{x:clamp(d.player&&isFinite(d.player.x)?d.player.x:7.5,1,14),y:clamp(d.player&&isFinite(d.player.y)?d.player.y:13.5,1,14)}};
@@ -2290,17 +2361,35 @@ function machineLayout(){
  for(var i=0;i<trayIds.length;i++){rects.push({id:trayIds[i].id,x:trayX,y:trayY,w:widths[i],h:62,cell:trayCell});trayX+=widths[i]+trayGap;}
  return{cell:cell,left:left,gapX:gapX,gapW:MW_A1.gap*cell,bridgeY:bridgeY,tray:rects};
 }
+function awardMachineLevel(info){
+ var level=info.level|0;if(level<1||level>3)return;ensureMachineWorldSave();
+ if(S.machineWorld.rewardedLevels.indexOf(level)>=0){persist();return;}
+ S.machineWorld.rewardedLevels.push(level);
+ var coins=[0,35,50,65][level],xp=[0,25,35,45][level];
+ if(level===3&&info.time>0){coins+=info.time<=25?20:info.time<=40?10:0;}
+ grant({coins:coins,xp:xp});
+ if(level===1){trackSkill("compose",true);if(MW.pathNode!=null)S.path=Math.max(S.path,MW.pathNode+1);}
+ S.machineWorld.stage=Math.max(S.machineWorld.stage,Math.min(3,level+1));
+ persist();checkBadges();
+}
 function startMachineWorld(pathNode){
  if(S.path<3&&!S.machineWorld.completedA1){say("El Planeta de las Máquinas se abre después de completar tres misiones de la Isla.");return;}
- cleanupLevel();ensureMachineWorldSave();
- MW.active=true;MW.items=MW_A1.tiles.map(function(v){return{id:"a1-"+v,value:v};});
- MW.placed={};MW.drag=null;MW.testing=false;MW.testOk=false;MW.testTime=0;MW.attempts=S.machineWorld.attempts;
- MW.completedA1=S.machineWorld.completedA1;MW.hintLevel=0;MW.result=false;MW.pathNode=pathNode==null?null:pathNode;
- $("mwResult").classList.remove("on");$("mwTry").disabled=false;$("mwTry").textContent="▶ Probar";$("mwProgress").textContent=MW.completedA1?"A1 ✓":"A1";
- $("mwPrompt").textContent=MW_A1.startLine;showScreen("scr-machineworld");
- VOX.say("Una tormenta apagó Ciudad Tuerca. Tico necesita cruzar un canal de aceite. Construye un puente que cubra seis cuadritos y toca Probar.");
+ cleanupLevel();ensureMachineWorldSave();MW.active=false;MW.pathNode=pathNode==null?null:pathNode;
+ showScreen("scr-machineworld");$("w3money").textContent="🪙 "+S.coins;
+ if(!window.ValentinoWorld3D){showScreen("scr-map");say("No se pudo cargar el mundo 3D. Vuelve a intentarlo cuando el juego tenga conexión.");return;}
+ window.ValentinoWorld3D.mountWorld({
+  progress:S.machineWorld,
+  saveProgress:function(p){S.machineWorld.completedA1=!!p.a1Done;S.machineWorld.attempts=clamp(p.tries|0,0,9999);S.machineWorld.stage=clamp(p.stage|0,1,3);S.machineWorld.speedRank=clamp(p.speedRank|0,0,3);S.machineWorld.collected=Array.isArray(p.collected)?p.collected.slice():[];S.machineWorld.worldDone=!!p.worldDone;S.machineWorld.bestTime=Math.max(0,Number(p.bestTime)||0);if(Array.isArray(p.grid)&&p.grid.length===6)S.machineWorld.grid=p.grid.slice();persist();},
+  getCoins:function(){return S.coins|0;},
+  spendCoins:function(cost){if(S.coins<cost)return false;S.coins-=cost;persist();$("w3money").textContent="🪙 "+S.coins;return true;},
+  voice:function(t){VOX.say(t);},
+  onToggleMute:function(){toggleMute();$("w3mute").textContent=S.set.muted?"🔇":"🔊";},
+  onA1Complete:function(){S.machineWorld.completedA1=true;S.machineWorld.unlocked=["ramp","level-2"];persist();},
+  onLevelComplete:awardMachineLevel,
+  onExit:leaveMachineWorld
+ });
 }
-function leaveMachineWorld(){MW.active=false;MW.drag=null;MW.testing=false;$("mwResult").classList.remove("on");showScreen("scr-map");}
+function leaveMachineWorld(){if(window.ValentinoWorld3D)window.ValentinoWorld3D.unmountWorld();MW.active=false;MW.drag=null;MW.testing=false;showScreen("scr-map");}
 function machineCellOpen(id,col){
  var it=MW.items.find(function(x){return x.id===id;});if(!it||col<0||col+it.value>MW_A1.gap)return false;
  for(var j=col;j<col+it.value;j++){for(var other in MW.placed){if(other===id)continue;var o=MW.items.find(function(x){return x.id===other;});if(o&&j>=MW.placed[other]&&j<MW.placed[other]+o.value)return false;}}
@@ -2886,9 +2975,7 @@ function bindUI(){
  $("buildNext").addEventListener("click",nextBuilder);
  $("owBack").addEventListener("click",leaveOpenWorld);
  $("btnMachineWorld").addEventListener("click",function(){AU.unlock();if(S.path<3&&!S.machineWorld.completedA1){say("El Planeta de las Máquinas se abre después de completar tres misiones de la Isla.");return;}startMachineWorld();});
- $("mwBack").addEventListener("click",leaveMachineWorld);
- $("mwResultBack").addEventListener("click",leaveMachineWorld);
- $("mwTry").addEventListener("click",testMachineBridge);
+ 
  $("owAction").addEventListener("click",openWorldInteract);
  $("owQuizClose").addEventListener("click",function(){$("owQuiz").classList.remove("on");});
  $("owBuildClose").addEventListener("click",function(){$("owBuildPanel").classList.remove("on");});
@@ -2967,5 +3054,6 @@ function boot(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
 </script>
+<script src="./world3d.js"></script>
 </body>
 </html>
