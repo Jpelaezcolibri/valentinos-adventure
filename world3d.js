@@ -275,10 +275,10 @@ function mountWorld(opts){
    if(dx*dx+dz*dz<r*r)return true;}
   if(z>-3.05&&z<3.05){
    if(!(x>-1.15&&x<1.15))return true;
-   var k=Math.floor(3-z);if(k<0||k>5||!cellAt(k))return true;}
+   var k=clamp(Math.floor(3-z),0,CELLS-1);if(!cellAt(k))return true;}
   return false;}
  function groundY(x,z){
-  if(z>-3&&z<3&&x>-1.2&&x<1.2){var k=Math.floor(3-z);if(k>=0&&k<6&&cellAt(k))return 0.16;}
+  if(z>-3.05&&z<3.05&&x>-1.2&&x<1.2){var k=clamp(Math.floor(3-z),0,CELLS-1);if(cellAt(k))return 0.16;}
   return 0;}
  function tryMove(dx,dz){var r=0.34,nx=st.px+dx;
   if(!solidAt(nx,st.pz,r))st.px=nx;
