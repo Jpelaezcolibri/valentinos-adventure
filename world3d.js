@@ -38,12 +38,12 @@ function Builder(){this.v=[];}
 Builder.prototype.box=function(x,y,z,w,h,d,col,shade){
  var c=typeof col==="string"?PC[col]:col,hx=w/2,hy=h/2,hz=d/2,s=shade===undefined?1:shade;
  var faces=[
-  [0,1,0,[[-hx,hy,-hz],[-hx,hy,hz],[hx,hy,hz],[hx,hy,-hz]],1.0],
-  [0,-1,0,[[-hx,-hy,hz],[-hx,-hy,-hz],[hx,-hy,-hz],[hx,-hy,hz]],0.45],
-  [0,0,1,[[-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz]],0.82],
-  [0,0,-1,[[hx,-hy,-hz],[-hx,-hy,-hz],[-hx,hy,-hz],[hx,hy,-hz]],0.68],
-  [1,0,0,[[hx,-hy,hz],[hx,-hy,-hz],[hx,hy,-hz],[hx,hy,hz]],0.9],
-  [-1,0,0,[[-hx,-hy,-hz],[-hx,-hy,hz],[-hx,hy,hz],[-hx,hy,-hz]],0.74]];
+  [[0,1,0],[[-hx,hy,-hz],[-hx,hy,hz],[hx,hy,hz],[hx,hy,-hz]],1.0],
+  [[0,-1,0],[[-hx,-hy,hz],[-hx,-hy,-hz],[hx,-hy,-hz],[hx,-hy,hz]],0.45],
+  [[0,0,1],[[-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz]],0.82],
+  [[0,0,-1],[[hx,-hy,-hz],[-hx,-hy,-hz],[-hx,hy,-hz],[hx,hy,-hz]],0.68],
+  [[1,0,0],[[hx,-hy,hz],[hx,-hy,-hz],[hx,hy,-hz],[hx,hy,hz]],0.9],
+  [[-1,0,0],[[-hx,-hy,-hz],[-hx,-hy,hz],[-hx,hy,hz],[-hx,hy,-hz]],0.74]];
  for(var f=0;f<6;f++){var F=faces[f],n=F[0],q=F[1],lf=F[2]*s;
   var r=clamp(c[0]*lf,0,1),g=clamp(c[1]*lf,0,1),b=clamp(c[2]*lf,0,1),idx=[0,1,2,0,2,3];
   for(var i=0;i<6;i++){var p=q[idx[i]];
