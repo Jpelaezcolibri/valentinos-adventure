@@ -208,6 +208,7 @@ function gridCan(g,s,l){if(s<0||s+l>CELLS)return false;for(var i=s;i<s+l;i++)if(
 function gridPut(g,id,s,l){if(!gridCan(g,s,l))return false;for(var i=s;i<s+l;i++)g[i]=id;return true;}
 function gridRemove(g,id){for(var i=0;i<CELLS;i++)if(g[i]===id)g[i]=0;}
 function gridGap(g){for(var i=0;i<CELLS;i++)if(!g[i])return i;return -1;}
+function gridComplete(g){if(!Array.isArray(g)||g.length!==CELLS||gridGap(g)>=0)return false;var counts={};for(var i=0;i<CELLS;i++){var id=g[i],piece=pieceById(id);if(!piece)return false;if(counts[id]&&g[i-1]!==id)return false;counts[id]=(counts[id]||0)+1;}for(var id in counts){var p=pieceById(+id);if(!p||counts[id]!==p.len)return false;}return true;}
 function pieceById(id){for(var i=0;i<PIECES.length;i++)if(PIECES[i].id===id)return PIECES[i];return null;}
 function pieceStart(g,id){for(var i=0;i<CELLS;i++)if(g[i]===id)return i;return -1;}
 function mountWorld(opts){
@@ -257,7 +258,7 @@ function mountWorld(opts){
   px:0,py:1.15,pz:11,yaw:0,pitch:-0.06,cameraMode:saved.cameraMode==="third"?"third":"first",cameraDistance:clamp(Number(saved.cameraDistance)||4.2,2.8,8.5),avatarYaw:Math.PI,vy:0,onGround:true,
   bob:0,near:null,build:false,time:0,dpr:Math.min(window.devicePixelRatio||1,1.35),
   fps:60,frames:0,acc:0,slow:0,sayT:0};
- if(st.a1){if(gridGap(st.grid)>=0){gridPut(st.grid,1,0,5);gridPut(st.grid,2,5,1);}st.stage=Math.max(2,st.stage);st.gate=1;st.gearSpeed=2.2;}
+ if(st.a1){if(!gridComplete(st.grid)){st.grid=gridNew();gridPut(st.grid,1,0,5);gridPut(st.grid,2,5,1);}st.stage=Math.max(2,st.stage);st.gate=1;st.gearSpeed=2.2;}
  var keys={},stick={x:0,y:0,active:false,id:-1},look={id:-1,lx:0,ly:0,pointers:{},pinch:0};
  var raf=0,disposed=false,last=0,timers=[];
  function after(fn,ms){var id=window.setTimeout(function(){timers=timers.filter(function(x){return x!==id;});if(!disposed)fn();},ms);timers.push(id);return id;}
@@ -507,7 +508,7 @@ function mountWorld(opts){
    document.getElementById("w3actLabel").textContent=st.near.label;}
   else pr.classList.remove("on");
   var eye=st.py+Math.sin(st.bob)*0.022*(len>0.01?1:0.35),cameraX=st.px,cameraY=eye,cameraZ=st.pz;
-  if(st.cameraMode==="third"){var targetY=groundY(st.px,st.pz)+1.0,camLen=st.cameraDistance,cp=Math.cos(st.pitch),dx=Math.sin(st.yaw)*cp*camLen,dz=Math.cos(st.yaw)*cp*camLen;cameraX=st.px+dx;cameraY=targetY-Math.sin(st.pitch)*camLen;cameraZ=st.pz+dz;
+  if(st.cameraMode==="third"){var targetY=st.py-0.15,camLen=st.cameraDistance,cp=Math.cos(st.pitch),dx=Math.sin(st.yaw)*cp*camLen,dz=Math.cos(st.yaw)*cp*camLen;cameraX=st.px+dx;cameraY=targetY-Math.sin(st.pitch)*camLen;cameraZ=st.pz+dz;
    for(var ci=1;ci<=10;ci++){var ct=ci/10;if(solidAt(st.px+dx*ct,st.pz+dz*ct,0.16)){var safe=Math.max(0.12,(ci-1)/10);cameraX=st.px+dx*safe;cameraY=targetY-Math.sin(st.pitch)*camLen*safe;cameraZ=st.pz+dz*safe;break;}}}
   mMul(mRX(-st.pitch),mMul(mRY(-st.yaw),mT(-cameraX,-cameraY,-cameraZ,tmpA),tmpB),view);
   gl.clearColor(0,0,0,0);
@@ -530,7 +531,7 @@ function mountWorld(opts){
   draw(meshes.gate,mT(-1.0,1.0+st.gate*2.1,-5.72),false,st.lit?0.10:0);
   for(var li=0;li<LAMPS.length;li++)draw(meshes.lamp,mT(LAMPS[li][0],2.72,LAMPS[li][1]),false,st.lit?0.55:0.12);
   for(var pi=0;pi<PIECES.length;pi++){var pp=PIECES[pi],s0=pieceStart(st.grid,pp.id);
-   if(s0<0)continue;draw(meshes.pieces[pp.id],mT(0,0.03,3-(s0+pp.len/2)),false,st.a1?0.06:0);}
+   if(s0<0)continue;draw(meshes.pieces[pp.id],mMul(mT(0,0.03,3-(s0+pp.len/2)),mRY(1.5708),tmpM),false,st.a1?0.06:0);}
   var bx=-4.3;
   for(var qi=0;qi<PIECES.length;qi++){var qq=PIECES[qi];
    if(pieceStart(st.grid,qq.id)>=0)continue;
@@ -540,7 +541,7 @@ function mountWorld(opts){
   drawChar(meshes.tico,t.x,t.z,groundY(t.x,t.z),t.walking?0:(t.z<0?Math.PI:0),t.phase,t.walking,t.mood);
   var chYaw=Math.atan2(st.px-st.chispa.x,st.pz-st.chispa.z);
   drawChar(meshes.chispa,st.chispa.x,st.chispa.z,0,chYaw,st.chispa.phase,false,st.a1?2:0);
-  if(st.cameraMode==="third")drawChar(meshes.player,st.px,st.pz,groundY(st.px,st.pz),st.avatarYaw,st.time*8,len>0.01,0);
+  if(st.cameraMode==="third")drawChar(meshes.player,st.px,st.pz,st.py-1.15,st.avatarYaw,st.time*8,len>0.01,0);
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
   draw(meshes.shadow,ident,false,0);
   draw(meshes.water,ident,true,st.lit?0.08:0);
