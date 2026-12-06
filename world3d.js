@@ -361,8 +361,8 @@ function mountWorld(opts){
    if(!st.a1){st.a1=true;st.lit=true;if(opts.onA1Complete)opts.onA1Complete({tries:st.tries});finishStage(1,0);}
    st.gearSpeed=2.4;
    say("tico","¡Crucé! El puente está perfecto. ¡Encendiste la máquina de la ciudad!");
-   goal("⚙️ <b>¡Máquina encendida!</b> Explora el taller y el portón nuevo.");
-   after(function(){say("chispa","Mira: las luces se prendieron y el portón se abrió. ¡Buen trabajo, Valentino!");},3400);}}
+   goal(st.stage===2?"⚙️ <b>Etapa 2/3:</b> encuentra los tres engranajes brillantes.":"⚙️ <b>¡Máquina encendida!</b> Explora el taller.");
+   after(function(){say("chispa",st.stage===2?"El portón se abrió. Busca los tres engranajes brillantes que hay por la ciudad.":"Las luces se prendieron y el portón se abrió. ¡Buen trabajo, Valentino!");},2200);}}
  function nearest(){
   var cands=[
    {id:"chispa",x:st.chispa.x,z:st.chispa.z,r:2.3,name:"Chispa ✨",icon:"💬",label:st.stage===3?"Iniciar carrera":"Hablar"},
