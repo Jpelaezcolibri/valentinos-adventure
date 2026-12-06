@@ -879,11 +879,7 @@ var PATH=[
  {type:"battle",level:3,name:"Castillo de Piedra",icon:"🎯",desc:"Usa el puente a tu favor."},
  {type:"gate",kind:"seq",name:"El Puente de los Números",icon:"🌉",desc:"Completa la secuencia para cruzar.",reward:{coins:50,xp:40}},
  {type:"boss",level:4,name:"La Gran Fortaleza",icon:"👑",desc:"Primero escucha, luego lanza. ¡El jefe final!"},
- {type:"build",buildLevel:0,name:"El Puente de los Inventores",icon:"🌉",desc:"Construye un puente con piezas y aprende patrones."},
- {type:"build",buildLevel:1,name:"La Torre Equilibrada",icon:"🗼",desc:"Ordena bloques y descubre cómo mantener el equilibrio."},
- {type:"build",buildLevel:2,name:"La Casa de las Formas",icon:"🏠",desc:"Construye una casa con paredes y techo."},
- {type:"build",buildLevel:3,name:"El Robot de los Números",icon:"🤖",desc:"Completa un robot usando formas y cantidades."},
- {type:"build",buildLevel:4,name:"La Ciudad de Valentino",icon:"🏙️",desc:"Diseña una pequeña ciudad combinando todo lo aprendido."},
+ {type:"machine",name:"Planeta de las Máquinas",icon:"🤖",desc:"Construye un puente numérico para que Tico cruce el canal de aceite."},
  {type:"open",name:"Ciudad de los Inventores",icon:"🌆",desc:"Explora libremente, reúne materiales y construye un puente hacia el observatorio."}];
 var BUILD_LEVELS=[
  {name:"El Puente de los Inventores",intro:"Construye el puente: coloca una piedra en cada extremo y tres tablas de madera juntas en el centro.",learn:"Patrones y secuencias",target:{0:"stone",1:"wood",2:"wood",3:"wood",4:"stone"},palette:["wood","stone"],reward:{coins:35,xp:25},slots:5,columns:5},
@@ -1106,7 +1102,7 @@ function loadSave(){try{
   if(d.skills)Object.keys(S.skills).forEach(function(k){if(d.skills[k])S.skills[k]={ok:d.skills[k].ok|0,try:d.skills[k].try|0};});
   S.stars=(d.stars||b.stars).slice(0,5);while(S.stars.length<5)S.stars.push(0);
   S.best=(d.best||b.best).slice(0,5);while(S.best.length<5)S.best.push(0);
-  S.path=clamp(d.path|0,0,PATH.length);
+  var savedPath=d.path|0;if(savedPath>=9)savedPath=(d.machineWorld&&d.machineWorld.completedA1)?10:9;S.path=clamp(savedPath,0,PATH.length);
   S.buildDone=(Array.isArray(d.buildDone)?d.buildDone:b.buildDone).slice(0,5);while(S.buildDone.length<5)S.buildDone.push(false);
   ensureOpenWorldSave();ensureMachineWorldSave();
  }
@@ -1924,10 +1920,11 @@ function renderMap(){$("mapStars").textContent=totalStars();var wrap=$("pathWrap
  if(mwb){mwb.classList.toggle("locked",!mwu);mwb.setAttribute("aria-label",mwu?"Entrar al Planeta de las Máquinas":"Planeta de las Máquinas, bloqueado hasta completar tres misiones");mwb.querySelector(".soon").textContent=mwu?(S.machineWorld.completedA1?"A1 completado":"Jugar A1"):"Después de 3 misiones";}
  PATH.forEach(function(n,idx){var state=idx<S.path?"done":(idx===S.path?"current":"locked");
   var node=document.createElement("div");
-  node.className="pnode "+(n.type==="boss"?"boss":(n.type==="gate"?"gate":(n.type==="open"?"open":(n.type==="build"?"build":"battle"))))+" "+state;
-  var tag=n.type==="open"?'<span class="ptag j">MUNDO ABIERTO</span>':(n.type==="build"?'<span class="ptag j">CONSTRUCCIÓN</span>':(n.type==="battle"?'<span class="ptag b">BATALLA</span>':(n.type==="boss"?'<span class="ptag j">JEFE FINAL</span>':'<span class="ptag g">MISIÓN</span>')));
+  node.className="pnode "+(n.type==="boss"?"boss":(n.type==="gate"?"gate":(n.type==="open"?"open":((n.type==="build"||n.type==="machine")?"build":"battle"))))+" "+state;
+  var tag=n.type==="machine"?'<span class="ptag j">MUNDO 2</span>':(n.type==="open"?'<span class="ptag j">MUNDO ABIERTO</span>':(n.type==="build"?'<span class="ptag j">CONSTRUCCIÓN</span>':(n.type==="battle"?'<span class="ptag b">BATALLA</span>':(n.type==="boss"?'<span class="ptag j">JEFE FINAL</span>':'<span class="ptag g">MISIÓN</span>')))));
   var st="";
-  if(n.type==="build"){st='<div class="ps">'+(S.buildDone[n.buildLevel]?"✔ Construido":"🧱 Por construir")+'</div>';}
+  if(n.type==="machine"){st='<div class="ps">'+(S.machineWorld.completedA1?"✔ A1 completado":"🔧 Reto A1 · puente de seis espacios")+'</div>';}
+  else if(n.type==="build"){st='<div class="ps">'+(S.buildDone[n.buildLevel]?"✔ Construido":"🧱 Por construir")+'</div>';}
   else if(n.type==="open"){st='<div class="ps">'+(S.openWorld.completed?"✔ Ciudad conectada":"🌉 "+S.openWorld.wood+"/5 tablas · "+S.openWorld.stone+"/2 piedras")+'</div>';}
   else if(n.type!=="gate"){var s=S.stars[n.level];st='<div class="ps">'+"★".repeat(s)+"☆".repeat(3-s)+'</div>';}
   else if(idx<S.path)st='<div class="ps" style="color:#2FA84F">✔ Completada</div>';
@@ -1937,6 +1934,7 @@ function renderMap(){$("mapStars").textContent=totalStars();var wrap=$("pathWrap
   node.querySelector(".pball").onclick=function(){AU.unlock();AU.sfx("click");
    if(state==="locked"){say("Primero completa la misión anterior. ¡Tú puedes, Valentino!");return;}
    if(n.type==="open"){startOpenWorld(idx);return;}
+   if(n.type==="machine"){startMachineWorld(idx);return;}
    if(state==="current"){launchNode(idx);return;}
    if(n.type==="build"){startBuilder(n.buildLevel,idx);return;}
    if(n.type==="gate")startChallenge({kind:n.kind==="riddle"?"riddle":"math",force:n.kind==="riddle"?null:n.kind,
@@ -1990,6 +1988,7 @@ function launchNode(idx){
  try{
   var n=PATH[idx];if(!n){goHome();return;}
   if(n.type==="open"){startOpenWorld(idx);return;}
+  if(n.type==="machine"){startMachineWorld(idx);return;}
   if(n.type==="build"){startBuilder(n.buildLevel,idx);return;}
   if(n.type==="battle")startLevel(n.level,idx,false);
   else if(n.type==="boss")startChallenge({kind:"riddle",title:"👑 El Guardián de la Fortaleza",
@@ -2280,7 +2279,7 @@ function renderCollection(){$("colCoins").textContent=S.coins;$("colStars").text
 /* ================= CIUDAD DE LOS INVENTORES: MUNDO ABIERTO ================= */
 
 /* ================= PLANETA DE LAS MÁQUINAS · ENTREGA 1 ================= */
-var MW={active:false,items:[],placed:{},drag:null,testing:false,testOk:false,testTime:0,ticoX:0,attempts:0,completedA1:false,hintLevel:0,result:false};
+var MW={active:false,items:[],placed:{},drag:null,testing:false,testOk:false,testTime:0,ticoX:0,attempts:0,completedA1:false,hintLevel:0,result:false,pathNode:null};
 var MW_A1={gap:6,tiles:[1,2,3,5],startLine:"Tico se detuvo ante un canal de aceite. Ayúdalo a cruzar con un puente de seis cuadritos."};
 function machineLayout(){
  var cell=clamp(Math.min((W-36)/9,H*.082),28,58),left=(W-cell*9)/2,gapX=left+cell*1.5,bridgeY=H*.535;
@@ -2291,12 +2290,12 @@ function machineLayout(){
  for(var i=0;i<trayIds.length;i++){rects.push({id:trayIds[i].id,x:trayX,y:trayY,w:widths[i],h:62,cell:trayCell});trayX+=widths[i]+trayGap;}
  return{cell:cell,left:left,gapX:gapX,gapW:MW_A1.gap*cell,bridgeY:bridgeY,tray:rects};
 }
-function startMachineWorld(){
+function startMachineWorld(pathNode){
  if(S.path<3&&!S.machineWorld.completedA1){say("El Planeta de las Máquinas se abre después de completar tres misiones de la Isla.");return;}
  cleanupLevel();ensureMachineWorldSave();
  MW.active=true;MW.items=MW_A1.tiles.map(function(v){return{id:"a1-"+v,value:v};});
  MW.placed={};MW.drag=null;MW.testing=false;MW.testOk=false;MW.testTime=0;MW.attempts=S.machineWorld.attempts;
- MW.completedA1=S.machineWorld.completedA1;MW.hintLevel=0;MW.result=false;
+ MW.completedA1=S.machineWorld.completedA1;MW.hintLevel=0;MW.result=false;MW.pathNode=pathNode==null?null:pathNode;
  $("mwResult").classList.remove("on");$("mwTry").disabled=false;$("mwTry").textContent="▶ Probar";$("mwProgress").textContent=MW.completedA1?"A1 ✓":"A1";
  $("mwPrompt").textContent=MW_A1.startLine;showScreen("scr-machineworld");
  VOX.say("Una tormenta apagó Ciudad Tuerca. Tico necesita cruzar un canal de aceite. Construye un puente que cubra seis cuadritos y toca Probar.");
@@ -2341,7 +2340,8 @@ function updateMachineWorld(dt){
  if(!MW.testing)return;MW.testTime+=dt;var L=machineLayout(),start=L.left+L.cell*.42,goal=L.gapX+L.gapW+L.cell*.58;
  if(MW.testOk){var p=clamp(MW.testTime/2.8,0,1);MW.ticoX=start+(goal-start)*p;
   if(p>=1){MW.testing=false;MW.ticoX=goal;
-   if(!S.machineWorld.completedA1){S.machineWorld.completedA1=true;S.machineWorld.unlocked=["ramp"];S.xp+=8;trackSkill("compose",true);persist();}
+   if(!S.machineWorld.completedA1){S.machineWorld.completedA1=true;S.machineWorld.unlocked=["ramp"];S.xp+=8;trackSkill("compose",true);}
+   if(MW.pathNode!=null)S.path=Math.max(S.path,MW.pathNode+1);persist();
    MW.completedA1=true;MW.result=true;$("mwTry").disabled=false;$("mwTry").textContent="A1 completado";$("mwProgress").textContent="A1 ✓";$("mwResult").classList.add("on");
    VOX.say("¡Tico cruzó! El puente cubrió los seis cuadritos y una luz volvió a encenderse en Ciudad Tuerca.");}
  }else{var stop=L.gapX-L.cell*.42,p2=clamp(MW.testTime/1.35,0,1);MW.ticoX=start+(stop-start)*p2;
