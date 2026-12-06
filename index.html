@@ -2317,13 +2317,13 @@ function machinePointerDown(e){
  var rect=cv.getBoundingClientRect(),px=e.clientX-rect.left,py=e.clientY-rect.top,L=machineLayout();
  for(var id in MW.placed){var it=MW.items.find(function(x){return x.id===id;});if(!it)continue;
   var x=L.gapX+MW.placed[id]*L.cell,y=L.bridgeY-L.cell*.48,w=it.value*L.cell,h=L.cell*.96;
-  if(px>=x&&px<=x+w&&py>=y&&py<=y+h){delete MW.placed[id];MW.drag={id:id,x:px,y:py,from:"board"};try{cv.setPointerCapture(e.pointerId);}catch(err){}return;}}
- for(var i=0;i<L.tray.length;i++){var r=L.tray[i];if(px>=r.x&&px<=r.x+r.w&&py>=r.y&&py<=r.y+r.h){MW.drag={id:r.id,x:px,y:py,from:"tray"};try{cv.setPointerCapture(e.pointerId);}catch(err){}return;}}
+  if(px>=x&&px<=x+w&&py>=y&&py<=y+h){delete MW.placed[id];MW.drag={id:id,x:px,y:py,startX:px,startY:py,from:"board"};try{cv.setPointerCapture(e.pointerId);}catch(err){}return;}}
+ for(var i=0;i<L.tray.length;i++){var r=L.tray[i];if(px>=r.x&&px<=r.x+r.w&&py>=r.y&&py<=r.y+r.h){MW.drag={id:r.id,x:px,y:py,startX:px,startY:py,from:"tray"};try{cv.setPointerCapture(e.pointerId);}catch(err){}return;}}
 }
 function machinePointerMove(e){if(!MW.drag)return;var rect=cv.getBoundingClientRect();MW.drag.x=e.clientX-rect.left;MW.drag.y=e.clientY-rect.top;}
 function machinePointerUp(e){
  if(!MW.drag)return;var rect=cv.getBoundingClientRect(),px=e.clientX-rect.left,py=e.clientY-rect.top,drag=MW.drag,L=machineLayout();
- if(Math.hypot(px-drag.x,py-drag.y)<12){var it=MW.items.find(function(x){return x.id===drag.id;});if(it)VOX.say(it.value+" cuadrito"+(it.value===1?"":"s"));MW.drag=null;return;}
+ if(Math.hypot(px-drag.startX,py-drag.startY)<12){var it=MW.items.find(function(x){return x.id===drag.id;});if(it)VOX.say(it.value+" cuadrito"+(it.value===1?"":"s"));MW.drag=null;return;}
  var item=MW.items.find(function(x){return x.id===drag.id;});
  if(item&&py>L.bridgeY-L.cell*1.25&&py<L.bridgeY+L.cell*1.35){var col=Math.round((px-L.gapX-item.value*L.cell/2)/L.cell);
   if(machineCellOpen(item.id,col))MW.placed[item.id]=col;
@@ -2885,10 +2885,6 @@ function bindUI(){
  $("buildCheck").addEventListener("click",checkBuilder);
  $("buildNext").addEventListener("click",nextBuilder);
  $("owBack").addEventListener("click",leaveOpenWorld);
- $("btnMachineWorld").addEventListener("click",function(){AU.unlock();if(S.path<3&&!S.machineWorld.completedA1){say("El Planeta de las Máquinas se abre después de completar tres misiones de la Isla.");return;}startMachineWorld();});
- $("mwBack").addEventListener("click",leaveMachineWorld);
- $("mwResultBack").addEventListener("click",leaveMachineWorld);
- $("mwTry").addEventListener("click",testMachineBridge);
  $("btnMachineWorld").addEventListener("click",function(){AU.unlock();if(S.path<3&&!S.machineWorld.completedA1){say("El Planeta de las Máquinas se abre después de completar tres misiones de la Isla.");return;}startMachineWorld();});
  $("mwBack").addEventListener("click",leaveMachineWorld);
  $("mwResultBack").addEventListener("click",leaveMachineWorld);
