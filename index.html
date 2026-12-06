@@ -1077,6 +1077,7 @@ function loadSave(){try{
  }
 }catch(e){S=defSave();}}
 function ensureOpenWorldSave(){
+ S.v=14;
  var d=S.openWorld||{};S.openWorld={step:clamp(d.step|0,0,5),wood:clamp(d.wood|0,0,5),stone:clamp(d.stone|0,0,2),got:Array.isArray(d.got)?d.got.filter(function(x){return typeof x==="string";}):[],bridgeBuilt:!!d.bridgeBuilt,completed:!!d.completed,rewarded:!!d.rewarded,player:{x:clamp(d.player&&isFinite(d.player.x)?d.player.x:7.5,1,14),y:clamp(d.player&&isFinite(d.player.y)?d.player.y:13.5,1,14)}};
  if(S.openWorld.completed){S.openWorld.step=5;S.openWorld.bridgeBuilt=true;}
 }
