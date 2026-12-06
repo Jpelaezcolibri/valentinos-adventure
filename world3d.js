@@ -84,6 +84,7 @@ function program(gl){var p=gl.createProgram(),vs=compile(gl,gl.VERTEX_SHADER,VS)
  gl.deleteShader(vs);gl.deleteShader(fs);
  if(!gl.getProgramParameter(p,gl.LINK_STATUS)){var log=gl.getProgramInfoLog(p);gl.deleteProgram(p);throw new Error("link: "+log);}return p;}
 var SOLIDS=[],TREES=[],GEARS=[],LAMPS=[],SIGNS=[];
+var LOGIC_QUESTS=[{id:"lights",name:"Código de los faroles",icon:"💡",x:8,z:14,coins:25,voice:"Observa la secuencia de luces y repítela en el mismo orden."},{id:"gears",name:"Engranajes alternados",icon:"⚙️",x:-18,z:2,coins:30,voice:"Completa la secuencia alternando engranajes pequeños y grandes."},{id:"balance",name:"Balanza del taller",icon:"⚖️",x:14,z:-16,coins:35,voice:"La balanza debe quedar igual en ambos lados. Encuentra el peso que falta."}];
 function buildStatic(){
  var B=new Builder();
  for(var gx=-22;gx<22;gx+=4)for(var gz=-22;gz<22;gz+=4){
@@ -163,6 +164,7 @@ function buildStatic(){
  LAMPS.forEach(function(l){
   B.box(l[0],1.3,l[1],0.16,2.6,0.16,"steel2");
   B.box(l[0],2.7,l[1],0.5,0.4,0.5,"copper2");});
+ LOGIC_QUESTS.forEach(function(q,i){B.box(q.x,0.16,q.z,2.2,0.32,2.2,i===0?"brass":(i===1?"steel":"copper"));B.box(q.x,0.82,q.z,1.05,1.0,0.22,i===0?"lamp":(i===1?"brass":"piece5"));B.box(q.x,1.45,q.z,1.5,0.16,0.3,"steel2");});
  for(var e=-22;e<=22;e+=2){
   B.box(e,0.6,-22.4,2,1.2,0.8,"leaf2");B.box(e,0.6,22.4,2,1.2,0.8,"leaf2");
   B.box(-22.4,0.6,e,0.8,1.2,2,"leaf2");B.box(22.4,0.6,e,0.8,1.2,2,"leaf2");}
@@ -251,6 +253,7 @@ function mountWorld(opts){
  var st={grid:Array.isArray(saved.grid)&&saved.grid.length===CELLS?saved.grid.slice():gridNew(),sel:0,a1:!!(saved.a1Done||saved.completedA1),tries:(saved.tries==null?saved.attempts:saved.tries)|0,
   stage:clamp((saved.stage|0)||((saved.a1Done||saved.completedA1)?2:1),1,3),speedRank:clamp(saved.speedRank|0,0,3),
   collected:Array.isArray(saved.collected)?saved.collected.slice():[],worldDone:!!saved.worldDone,
+  logicDone:Array.isArray(saved.logicDone)?saved.logicDone.filter(function(id){return LOGIC_QUESTS.some(function(q){return q.id===id;});}):[],logicState:saved.logicState&&typeof saved.logicState==="object"?saved.logicState:{},logicActive:false,
   raceActive:false,raceStart:0,raceTime:0,bestTime:Number(saved.bestTime)||0,
   tico:{x:0,z:4.6,y:0,walking:false,phase:0,stop:-1,mood:0},
   chispa:{x:-3.4,z:6.6,y:0,phase:0},
@@ -293,8 +296,10 @@ function mountWorld(opts){
   st.sayT=after(function(){box.classList.remove("on");},5200);
   if(opts.voice)opts.voice(text);}
  function goal(t){document.getElementById("w3goal").innerHTML=t;}
- function persist(){if(opts.saveProgress)opts.saveProgress({v:2,a1Done:st.a1,tries:st.tries,grid:st.grid.slice(),stage:st.stage,speedRank:st.speedRank,collected:st.collected.slice(),worldDone:st.worldDone,bestTime:st.bestTime,cameraMode:st.cameraMode,cameraDistance:st.cameraDistance});}
- function updateHud(){var lv=document.getElementById("w3level"),sp=document.getElementById("w3speed"),tm=document.getElementById("w3timer"),money=document.getElementById("w3money"),up=document.getElementById("w3upgrade"),cameraBtn=document.getElementById("w3camera"),nav=document.getElementById("w3waypoint");if(lv)lv.textContent="Etapa "+st.stage+" / 3";if(sp)sp.textContent="Velocidad "+(1+st.speedRank*.08).toFixed(2)+"×";if(tm)tm.textContent=st.raceActive?"⏱ "+st.raceTime.toFixed(1)+" s":(st.bestTime?"Mejor "+st.bestTime.toFixed(1)+" s":"⏱ Carrera");if(money&&opts.getCoins)money.textContent="🪙 "+opts.getCoins();if(up)up.textContent=st.speedRank>=3?"Velocidad máxima":"🚀 Mejorar · "+(20+st.speedRank*20)+" 🪙";if(cameraBtn){cameraBtn.textContent=st.cameraMode==="first"?"3ª":"1ª";cameraBtn.setAttribute("aria-label",st.cameraMode==="first"?"Cambiar a tercera persona":"Cambiar a primera persona");}if(nav){var target=null,label="";if(st.stage===1){target={x:-3.4,z:6.6};label=st.a1?"Tico":"Chispa";}else if(st.stage===2){var list=GEAR_PICKUPS.filter(function(p){return st.collected.indexOf(p.id)<0;});list.sort(function(a,b){return Math.hypot(st.px-a.x,st.pz-a.z)-Math.hypot(st.px-b.x,st.pz-b.z);});target=list[0];label="Engranaje";}else{target=st.raceActive?{x:-1,z:-4.6}:{x:-3.4,z:6.6};label=st.raceActive?"Motor":"Chispa";}if(target){var d=Math.atan2(target.x-st.px,st.pz-target.z)-st.yaw;d=((d+Math.PI*2)%(Math.PI*2));var arrows=["⬆","↗","➡","↘","⬇","↙","⬅","↖"];nav.textContent=arrows[Math.round(d/(Math.PI/4))%8]+" "+label+" · "+Math.round(Math.hypot(st.px-target.x,st.pz-target.z))+" m";}else nav.textContent="✅ Engranajes completos";}}
+ function persist(){if(opts.saveProgress)opts.saveProgress({v:2,a1Done:st.a1,tries:st.tries,grid:st.grid.slice(),stage:st.stage,speedRank:st.speedRank,collected:st.collected.slice(),worldDone:st.worldDone,bestTime:st.bestTime,cameraMode:st.cameraMode,cameraDistance:st.cameraDistance,logicDone:st.logicDone.slice(),logicState:st.logicState});}
+ function nextLogicQuest(){for(var i=0;i<LOGIC_QUESTS.length;i++)if(st.logicDone.indexOf(LOGIC_QUESTS[i].id)<0)return LOGIC_QUESTS[i];return null;}
+ function logicStateFor(id){if(!st.logicState[id])st.logicState[id]={};return st.logicState[id];}
+ function updateHud(){var lv=document.getElementById("w3level"),sp=document.getElementById("w3speed"),tm=document.getElementById("w3timer"),money=document.getElementById("w3money"),up=document.getElementById("w3upgrade"),cameraBtn=document.getElementById("w3camera"),nav=document.getElementById("w3waypoint");if(lv)lv.textContent=st.worldDone?"Retos extra "+st.logicDone.length+" / "+LOGIC_QUESTS.length:"Etapa "+st.stage+" / 3";if(sp)sp.textContent="Velocidad "+(1+st.speedRank*.08).toFixed(2)+"×";if(tm)tm.textContent=st.raceActive?"⏱ "+st.raceTime.toFixed(1)+" s":(st.bestTime?"Mejor "+st.bestTime.toFixed(1)+" s":"⏱ Carrera");if(money&&opts.getCoins)money.textContent="🪙 "+opts.getCoins();if(up)up.textContent=st.speedRank>=3?"Velocidad máxima":"🚀 Mejorar · "+(20+st.speedRank*20)+" 🪙";if(cameraBtn){cameraBtn.textContent=st.cameraMode==="first"?"3ª":"1ª";cameraBtn.setAttribute("aria-label",st.cameraMode==="first"?"Cambiar a tercera persona":"Cambiar a primera persona");}if(nav){var target=null,label="";if(st.worldDone){var q=nextLogicQuest();if(q){target=q;label=q.name;}else{nav.textContent="✅ Todos los retos extra completos";return;}}else if(st.stage===1){target={x:-3.4,z:6.6};label=st.a1?"Tico":"Chispa";}else if(st.stage===2){var list=GEAR_PICKUPS.filter(function(p){return st.collected.indexOf(p.id)<0;});list.sort(function(a,b){return Math.hypot(st.px-a.x,st.pz-a.z)-Math.hypot(st.px-b.x,st.pz-b.z);});target=list[0];label="Engranaje";}else{target=st.raceActive?{x:-1,z:-4.6}:{x:-3.4,z:6.6};label=st.raceActive?"Motor":"Chispa";}if(target){var d=Math.atan2(target.x-st.px,st.pz-target.z)-st.yaw;d=((d+Math.PI*2)%(Math.PI*2));var arrows=["⬆","↗","➡","↘","⬇","↙","⬅","↖"];nav.textContent=arrows[Math.round(d/(Math.PI/4))%8]+" "+label+" · "+Math.round(Math.hypot(st.px-target.x,st.pz-target.z))+" m";}else nav.textContent="✅ Engranajes completos";}}
  function finishStage(level,time){if(level===3){st.worldDone=true;if(time>0&&(!st.bestTime||time<st.bestTime))st.bestTime=time;}st.stage=Math.min(3,Math.max(st.stage,level+1));st.raceActive=false;persist();updateHud();if(opts.onLevelComplete)opts.onLevelComplete({level:level,time:time||0,bestTime:st.bestTime,speedRank:st.speedRank});goal(level===3?"🏆 <b>¡Planeta de las Máquinas completado!</b> Puedes volver a jugar y superar tu tiempo.":("🔓 <b>Etapa "+(level+1)+" desbloqueada</b> · Sigue explorando el planeta."));say("chispa",level===3?"¡Completaste el recorrido del planeta! La ciudad está reparada.":"¡Etapa "+(level+1)+" desbloqueada! Sigue la misión y gana más tuercas.");}
  function upgradeSpeed(){if(st.speedRank>=3)return{ok:false,reason:"max"};var cost=20+st.speedRank*20;if(!opts.spendCoins||!opts.spendCoins(cost))return{ok:false,reason:"coins",cost:cost};st.speedRank++;persist();updateHud();return{ok:true,cost:cost,rank:st.speedRank};}
  function onUpgrade(){var r=upgradeSpeed();if(!r.ok)say("chispa",r.reason==="max"?"¡Ya tienes la velocidad máxima!":"Necesitas "+r.cost+" monedas para mejorar la velocidad.");else say("chispa","¡Mejoraste la velocidad! Ahora puedes recorrer el planeta más rápido.");}
@@ -365,22 +370,14 @@ function mountWorld(opts){
    say("tico","¡Crucé! El puente está perfecto. ¡Encendiste la máquina de la ciudad!");
    goal(st.stage===2?"⚙️ <b>Etapa 2/3:</b> encuentra los tres engranajes brillantes.":"⚙️ <b>¡Máquina encendida!</b> Explora el taller.");
    after(function(){say("chispa",st.stage===2?"El portón se abrió. Busca los tres engranajes brillantes que hay por la ciudad.":"Las luces se prendieron y el portón se abrió. ¡Buen trabajo, Valentino!");},2200);}}
- function nearest(){
-  var cands=[
-   {id:"chispa",x:st.chispa.x,z:st.chispa.z,r:2.3,name:"Chispa ✨",icon:"💬",label:st.stage===3?"Iniciar carrera":"Hablar"},
-   {id:"bench",x:-3.4,z:5.4,r:2.4,name:"Mesa de piezas 🧰",icon:"🌉",label:"Construir"},
-   {id:"tico",x:st.tico.x,z:st.tico.z,r:2.3,name:"Tico 🤖",icon:"🤖",label:st.a1?"Celebrar":"Probar"},
-   {id:"machine",x:-1.0,z:-4.6,r:2.1,name:"Motor final ⚙️",icon:"🏁",label:st.raceActive?"Terminar":"Revisar"}];
-  if(st.stage===2)GEAR_PICKUPS.forEach(function(p){if(st.collected.indexOf(p.id)<0)cands.push({id:"pickup:"+p.id,x:p.x,z:p.z,r:1.7,name:"Engranaje",icon:"⚙️",label:"Recoger"});});
-  var best=null,bd=1e9;
-  for(var i=0;i<cands.length;i++){var c=cands[i],d=Math.hypot(st.px-c.x,st.pz-c.z);
-   if(d<c.r&&d<bd){bd=d;best=c;}}
-  return best;}
+ function nearest(){var cands=[{id:"chispa",x:st.chispa.x,z:st.chispa.z,r:2.3,name:"Chispa ✨",icon:"💬",label:st.worldDone?"Retos extra":(st.stage===3?"Iniciar carrera":"Hablar")},{id:"bench",x:-3.4,z:5.4,r:2.4,name:"Mesa de piezas 🧰",icon:"🌉",label:"Construir"},{id:"tico",x:st.tico.x,z:st.tico.z,r:2.3,name:"Tico 🤖",icon:"🤖",label:st.a1?"Celebrar":"Probar"},{id:"machine",x:-1.0,z:-4.6,r:2.1,name:"Motor final ⚙️",icon:"🏁",label:st.raceActive?"Terminar":"Revisar"}];if(st.stage===2)GEAR_PICKUPS.forEach(function(p){if(st.collected.indexOf(p.id)<0)cands.push({id:"pickup:"+p.id,x:p.x,z:p.z,r:1.7,name:"Engranaje",icon:"⚙️",label:"Recoger"});});if(st.worldDone){var q=nextLogicQuest();if(q)cands.push({id:"logic:"+q.id,x:q.x,z:q.z,r:2.4,name:q.name,icon:q.icon,label:"Resolver"});}var best=null,bd=1e9;for(var i=0;i<cands.length;i++){var c=cands[i],d=Math.hypot(st.px-c.x,st.pz-c.z);if(d<c.r&&d<bd){bd=d;best=c;}}return best;}
  function interact(){
   var n=st.near;if(!n)return;
+  if(n.id.indexOf("logic:")===0){openLogic(n.id.slice(6));return;}
   if(n.id.indexOf("pickup:")===0){var pid=n.id.slice(7);if(st.collected.indexOf(pid)<0){st.collected.push(pid);persist();say("chispa","¡Engranaje recogido! "+st.collected.length+" de "+GEAR_PICKUPS.length+".");if(st.collected.length>=GEAR_PICKUPS.length)finishStage(2,0);updateHud();}return;}
   if(n.id==="chispa"){
-   if(st.stage===1){say("chispa","El canal tiene seis casillas. Cubre el puente con las piezas y ayuda a Tico a cruzar.");openBuild();}
+   if(st.worldDone){var next=nextLogicQuest();if(next)say("chispa","¡Terminaste la carrera! Busca la estación "+next.name+" para ganar "+next.coins+" monedas.");else say("chispa","¡Completaste todos los retos extra! Puedes repetir la carrera y mejorar tu tiempo.");}
+   else if(st.stage===1){say("chispa","El canal tiene seis casillas. Cubre el puente con las piezas y ayuda a Tico a cruzar.");openBuild();}
    else if(st.stage===2)say("chispa","Busca los tres engranajes brillantes por toda la ciudad y tócalos para recogerlos.");
    else{st.raceActive=true;st.raceStart=performance.now();st.raceTime=0;updateHud();goal("🏁 <b>¡Carrera iniciada!</b> Cruza el puente y toca el motor para detener el cronómetro.");say("chispa","¡Empieza la carrera! Cruza el puente y llega al motor. Puedes mejorar tu velocidad con monedas.");}
   }
@@ -391,11 +388,11 @@ function mountWorld(opts){
    else if(st.stage===3)say("paco","Habla con Chispa para iniciar la carrera.");
    else if(st.a1){st.lit=true;st.gearSpeed=2.6;say("paco","La máquina funciona gracias a tu puente. ¡Ciudad Tuerca volvió a la vida!");}
    else say("paco","Esta máquina necesita energía. Primero construye el puente.");}}
- function jump(){if(st.onGround&&!st.build){st.vy=3.5;st.onGround=false;}}
+ function jump(){if(st.onGround&&!st.build&&!st.logicActive){st.vy=3.5;st.onGround=false;}}
  function kd(e){var k=e.key.toLowerCase();keys[k]=true;
   if(k==="v"){onCamera();return;}
-  if(k==="escape"){if(document.pointerLockElement===canvas)document.exitPointerLock();closeBuild();}
-  if(k==="e"||k==="enter"){if(st.build)runTest();else interact();}
+  if(k==="escape"){if(document.pointerLockElement===canvas)document.exitPointerLock();closeBuild();closeLogic();}
+  if(k==="e"||k==="enter"){if(st.logicActive)return;if(st.build)runTest();else interact();}
   if(k===" "){jump();e.preventDefault();}
   if(["arrowup","arrowdown","arrowleft","arrowright"].indexOf(k)>=0)e.preventDefault();}
  function ku(e){keys[e.key.toLowerCase()]=false;}
@@ -434,6 +431,18 @@ function mountWorld(opts){
  var onResize=function(){resize();};
  var speedBtn=document.getElementById("w3upgrade");
  window.addEventListener("resize",onResize);window.addEventListener("orientationchange",onResize);
+ var logicPanel=document.getElementById("w3logic"),logicTitle=document.getElementById("w3logicTitle"),logicBody=document.getElementById("w3logicBody"),logicFeedback=document.getElementById("w3logicFeedback"),logicClose=document.getElementById("w3logicClose");
+ function logicResult(msg){logicFeedback.textContent=msg;}
+ function showLightSequence(){var s=logicStateFor("lights");s.round=s.round||0;s.showing=true;s.shownRound=s.round;renderLogic();after(function(){if(s.round===s.shownRound){s.showing=false;if(st.logicActive==="lights")renderLogic();}},1900);}
+ function renderLogic(){var q=LOGIC_QUESTS.filter(function(x){return x.id===st.logicActive;})[0],s=logicStateFor(st.logicActive);if(!q)return;logicTitle.textContent=q.icon+" "+q.name;  if(q.id==="lights"){var seqs=[["🔴","🟡","🔵"],["🔵","🔴","🟡","🔵"]],seq=seqs[Math.min(s.round||0,1)],shown=!!s.showing;logicBody.innerHTML="<p>"+(shown?"Memoriza las luces. En un momento se ocultarán.":"Repite las luces en el mismo orden. Ronda "+((s.round||0)+1)+" de 2.")+"</p><div class=\"w3LightSequence\">"+(shown?seq.map(function(c){return "<span>"+c+"</span>";}).join(""):seq.map(function(){return "<span>❔</span>";}).join(""))+"</div>"+(shown?"":"<div class=\"w3LogicChoices\"><button data-lcolor=\"🔴\">🔴 Rojo</button><button data-lcolor=\"🟡\">🟡 Amarillo</button><button data-lcolor=\"🔵\">🔵 Azul</button></div>")+"<button class=\"b ghost sm\" data-lrepeat=\"1\">👁 Ver secuencia otra vez</button>";}
+  else if(q.id==="gears"){if(!Array.isArray(s.values))s.values=[0,0,0,0];logicBody.innerHTML="<p>La regla es pequeño, grande, pequeño, grande. Completa los cuatro engranajes.</p><div class=\"w3GearSlots\">"+s.values.map(function(v,i){return "<button data-gslot=\""+i+"\">"+(v===2?"⚙️ Pequeño":v===5?"⚙️ Grande":"Toca para elegir")+"</button>";}).join("")+"</div><div class=\"w3LogicChoices\"><button class=\"b green\" data-gcheck=\"1\">Comprobar secuencia</button></div>";}
+  else{logicBody.innerHTML="<p>En el lado izquierdo hay <b>3 + 5</b>. En el derecho ya hay <b>3</b>. ¿Qué peso falta para equilibrar?</p><div class=\"w3LogicChoices\">"+[2,4,5,6].map(function(n){return "<button data-weight=\""+n+"\">"+n+" kg</button>";}).join("")+"</div>";}}
+ function closeLogic(){if(!st.logicActive)return;if(st.logicActive==="lights")logicStateFor("lights").showing=false;st.logicActive=false;logicPanel.classList.remove("on");document.getElementById("w3prompt").classList.remove("on");persist();}
+ function completeLogic(id){var q=LOGIC_QUESTS.filter(function(x){return x.id===id;})[0];if(!q||st.logicDone.indexOf(id)>=0)return;st.logicDone.push(id);if(id!=="lights")st.speedRank=Math.min(3,st.speedRank+1);if(opts.onLogicQuestComplete)opts.onLogicQuestComplete(id,q.coins,st.speedRank,st.logicDone.slice(),st.logicState);persist();closeLogic();updateHud();goal("🎉 <b>"+q.name+" resuelto.</b> +"+q.coins+" monedas"+(id!=="lights"?" y mejora de velocidad.":"."));say("paco","¡Reto resuelto! Ganaste "+q.coins+" monedas. "+(nextLogicQuest()?"Ahora sigue la siguiente estación.":"¡Completaste los tres retos extra!"));}
+ function openLogic(id){if(!st.worldDone)return;var q=LOGIC_QUESTS.filter(function(x){return x.id===id;})[0];if(!q)return;st.logicActive=id;logicFeedback.textContent="";if(id==="lights"){var s=logicStateFor(id);if(s.shownRound!==(s.round||0))showLightSequence();else renderLogic();}else renderLogic();logicPanel.classList.add("on");document.getElementById("w3prompt").classList.remove("on");if(opts.voice)opts.voice(q.voice);}
+ function onLogicBody(e){var b=e.target.closest("button");if(!b)return;var id=st.logicActive,s=logicStateFor(id);if(b.dataset.lrepeat){showLightSequence();if(opts.voice)opts.voice("Observa las luces con atención y luego repite el orden.");return;}if(b.dataset.lcolor){if(s.showing)return;var seqs=[["🔴","🟡","🔵"],["🔵","🔴","🟡","🔵"]],seq=seqs[Math.min(s.round||0,1)],input=s.input||[];input.push(b.dataset.lcolor);if(input[input.length-1]!==seq[input.length-1]){s.input=[];logicResult("Esa luz no sigue el orden. Inténtalo de nuevo.");}else if(input.length===seq.length){s.input=[];if((s.round||0)===0){s.round=1;logicResult("¡Bien! Ahora memoriza una secuencia más larga.");persist();showLightSequence();return;}else{renderLogic();completeLogic(id);return;}}else{s.input=input;logicResult("Correcto, sigue con la próxima luz.");}persist();renderLogic();return;}if(b.dataset.gslot!==undefined){var i=Number(b.dataset.gslot);s.values[i]=s.values[i]===0?2:s.values[i]===2?5:0;persist();renderLogic();return;}if(b.dataset.gcheck){if(s.values.join(",")==="2,5,2,5"){completeLogic(id);}else logicResult("Revisa el patrón: pequeño, grande, pequeño, grande.");return;}if(b.dataset.weight){if(Number(b.dataset.weight)===5)completeLogic(id);else logicResult("Todavía no se equilibran los dos lados. Prueba otro peso.");}}
+ function onLogicClose(){closeLogic();}
+ logicBody.addEventListener("click",onLogicBody);logicClose.addEventListener("click",onLogicClose);
  var actBtn=document.getElementById("w3act"),jumpBtn=document.getElementById("w3jump"),
   bClose=document.getElementById("w3bClose"),bTest=document.getElementById("w3test"),
   bClear=document.getElementById("w3clear"),bSay=document.getElementById("w3bSay"),
@@ -489,7 +498,7 @@ function mountWorld(opts){
   if(keys["a"]||keys["arrowleft"])fx-=1;
   if(keys["d"]||keys["arrowright"])fx+=1;
   if(stick.active){fx+=stick.x;fz+=stick.y;}
-  if(st.build){fx=0;fz=0;}
+  if(st.build||st.logicActive){fx=0;fz=0;}
   var len=Math.hypot(fx,fz);
   if(len>0.001){fx/=Math.max(1,len);fz/=Math.max(1,len);
    var sy=Math.sin(st.yaw),cy=Math.cos(st.yaw),wx=fx*cy+fz*sy,wz=-fx*sy+fz*cy,sp=3.1*(1+st.speedRank*.08)*dt;
@@ -500,9 +509,9 @@ function mountWorld(opts){
   if(st.py<=gy+1.15){st.py=gy+1.15;st.vy=0;st.onGround=true;}else st.onGround=false;
   ticoStep(dt);st.chispa.phase+=dt*1.6;
   if(st.a1){st.gate=Math.min(1,st.gate+dt*0.8);st.gearSpeed=Math.max(1.9,st.gearSpeed);}
-  st.near=st.build?null:nearest();
+  st.near=st.build||st.logicActive?null:nearest();
   var pr=document.getElementById("w3prompt");
-  if(st.near&&!st.tico.walking){pr.classList.add("on");
+  if(st.near&&!st.tico.walking&&!st.logicActive){pr.classList.add("on");
    document.getElementById("w3promptName").textContent=st.near.name;
    document.getElementById("w3actIcon").textContent=st.near.icon;
    document.getElementById("w3actLabel").textContent=st.near.label;}
@@ -551,7 +560,7 @@ function mountWorld(opts){
  last=performance.now();raf=requestAnimationFrame(frame);
  after(function(){say("chispa",st.a1?"¡Volviste! El puente sigue en pie y la máquina encendida.":"¡Bienvenido a Ciudad Tuerca! Camina con el joystick o WASD. Ven a la mesa y construyamos el puente.");},600);
  M={upgradeSpeed:upgradeSpeed,dispose:function(){
-   disposed=true;cancelAnimationFrame(raf);clearTimeout(st.sayT);timers.forEach(clearTimeout);timers=[];
+   disposed=true;closeLogic();closeBuild();cancelAnimationFrame(raf);clearTimeout(st.sayT);timers.forEach(clearTimeout);timers=[];
    window.removeEventListener("keydown",kd);window.removeEventListener("keyup",ku);
    document.removeEventListener("mousemove",mm);document.removeEventListener("pointerlockchange",plc);
    window.removeEventListener("resize",onResize);window.removeEventListener("orientationchange",onResize);
@@ -562,6 +571,7 @@ function mountWorld(opts){
    stickEl.removeEventListener("pointerdown",pdownStick);
    if(window.PointerEvent){lookEl.removeEventListener("pointerdown",lookStart);lookEl.removeEventListener("pointermove",lookMove);lookEl.removeEventListener("pointerup",lookEnd);lookEl.removeEventListener("pointercancel",lookEnd);}
    else{lookEl.removeEventListener("touchstart",lookStart);lookEl.removeEventListener("touchmove",lookMove);lookEl.removeEventListener("touchend",lookEnd);lookEl.removeEventListener("touchcancel",lookEnd);}
+   logicBody.removeEventListener("click",onLogicBody);logicClose.removeEventListener("click",onLogicClose);
    actBtn.removeEventListener("click",onAct);jumpBtn.removeEventListener("click",onJump);
    bClose.removeEventListener("click",onBClose);bTest.removeEventListener("click",onBTest);speedBtn.removeEventListener("click",onUpgrade);
    bClear.removeEventListener("click",onBClear);bSay.removeEventListener("click",onBSay);
