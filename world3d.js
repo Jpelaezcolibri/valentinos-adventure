@@ -31,7 +31,7 @@ var P={
  chispa:"#FF7BAC",chispa2:"#D94F86",tico:"#4FC3F7",tico2:"#1E88C9",
  eye:"#FFFFFF",pupil:"#16233A",lamp:"#FFE9A8",red:"#E23D3D",green:"#43C463",
  piece1:"#FFC93C",piece2:"#4FC3F7",piece3:"#7ED957",piece5:"#FF7BAC",
- shadow:"#3C6B33"};
+ shadow:"#3C6B33",valShirt:"#2BAED7",valSkin:"#F0BC86",valHair:"#51372B"};
 var PC={};Object.keys(P).forEach(function(k){PC[k]=hex(P[k]);});
 /* Cada vértice = 10 floats: posX,Y,Z, norX,Y,Z, colR,G,B, alfa */
 function Builder(){this.v=[];}
@@ -178,7 +178,7 @@ function gearMesh(col,col2){var B=new Builder();
  for(var i=0;i<8;i++){var a=i*Math.PI/4;B.box(Math.cos(a)*0.95,Math.sin(a)*0.95,0,0.42,0.42,0.36,col2);}
  B.box(0,0,0.2,0.5,0.5,0.16,"steel2");return B;}
 function charParts(kind){
- var body=kind==="tico"?"tico":"chispa",body2=kind==="tico"?"tico2":"chispa2",parts=[];
+ var body=kind==="tico"?"tico":(kind==="valentino"?"valShirt":"chispa"),body2=kind==="tico"?"tico2":(kind==="valentino"?"valSkin":"chispa2"),parts=[];
  function mk(w,h,d,col,ox,oy,oz,pivot){var B=new Builder();B.box(0,0,0,w,h,d,col);
   return{b:B,ox:ox,oy:oy,oz:oz,pivot:pivot||null};}
  parts.push(mk(0.62,0.62,0.42,body,0,0.72,0));
@@ -192,7 +192,8 @@ function charParts(kind){
  parts.push(mk(0.14,0.34,0.14,body2,0.40,0.78,0,"armR"));
  parts.push(mk(0.17,0.36,0.17,"steel2",-0.16,0.24,0,"legL"));
  parts.push(mk(0.17,0.36,0.17,"steel2",0.16,0.24,0,"legR"));
- if(kind==="tico"){parts.push(mk(0.1,0.24,0.1,"brass",0,1.58,0));parts.push(mk(0.16,0.16,0.16,"red",0,1.74,0));}
+ if(kind==="valentino"){parts.push(mk(0.52,0.14,0.48,"valHair",0,1.48,-0.02));}
+ else if(kind==="tico"){parts.push(mk(0.1,0.24,0.1,"brass",0,1.58,0));parts.push(mk(0.16,0.16,0.16,"red",0,1.74,0));}
  else{parts.push(mk(0.3,0.1,0.3,"brass",0,1.5,0));parts.push(mk(0.1,0.2,0.1,"copper",0.2,1.6,0));}
  return parts;}
 function pieceMesh(len,col){var B=new Builder();
@@ -240,6 +241,7 @@ function mountWorld(opts){
  meshes.gearB=upload(gearMesh("steel","brass2"));
  meshes.tico=charParts("tico").map(function(p){var m=upload(p.b);m.ox=p.ox;m.oy=p.oy;m.oz=p.oz;m.pivot=p.pivot;return m;});
  meshes.chispa=charParts("chispa").map(function(p){var m=upload(p.b);m.ox=p.ox;m.oy=p.oy;m.oz=p.oz;m.pivot=p.pivot;return m;});
+ meshes.player=charParts("valentino").map(function(p){var m=upload(p.b);m.ox=p.ox;m.oy=p.oy;m.oz=p.oz;m.pivot=p.pivot;return m;});
  meshes.pieces={};PIECES.forEach(function(p){meshes.pieces[p.id]=upload(pieceMesh(p.len,p.c));});
  var lampB=new Builder();lampB.box(0,0,0,0.42,0.3,0.42,"lamp");meshes.lamp=upload(lampB);
  var gateB=new Builder();gateB.box(0,0,0,2.4,2.0,0.28,"copper");gateB.box(0,0,0.16,1.8,1.4,0.06,"brass2");meshes.gate=upload(gateB);
@@ -252,11 +254,11 @@ function mountWorld(opts){
   tico:{x:0,z:4.6,y:0,walking:false,phase:0,stop:-1,mood:0},
   chispa:{x:-3.4,z:6.6,y:0,phase:0},
   gate:0,gearSpeed:0.5,lit:!!(saved.a1Done||saved.completedA1),
-  px:0,py:1.15,pz:11,yaw:0,pitch:-0.06,vy:0,onGround:true,
+  px:0,py:1.15,pz:11,yaw:0,pitch:-0.06,cameraMode:saved.cameraMode==="third"?"third":"first",cameraDistance:clamp(Number(saved.cameraDistance)||4.2,2.8,8.5),avatarYaw:0,vy:0,onGround:true,
   bob:0,near:null,build:false,time:0,dpr:Math.min(window.devicePixelRatio||1,1.35),
   fps:60,frames:0,acc:0,slow:0,sayT:0};
  if(st.a1){if(gridGap(st.grid)>=0){gridPut(st.grid,1,0,5);gridPut(st.grid,2,5,1);}st.stage=Math.max(2,st.stage);st.gate=1;st.gearSpeed=2.2;}
- var keys={},stick={x:0,y:0,active:false,id:-1},look={id:-1,lx:0,ly:0};
+ var keys={},stick={x:0,y:0,active:false,id:-1},look={id:-1,lx:0,ly:0,pointers:{},pinch:0};
  var raf=0,disposed=false,last=0,timers=[];
  function after(fn,ms){var id=window.setTimeout(function(){timers=timers.filter(function(x){return x!==id;});if(!disposed)fn();},ms);timers.push(id);return id;}
  var tmpA=mI(),tmpB=mI(),tmpM=new Float32Array(16),view=new Float32Array(16),proj=mI(),ident=mI();
@@ -290,8 +292,8 @@ function mountWorld(opts){
   st.sayT=after(function(){box.classList.remove("on");},5200);
   if(opts.voice)opts.voice(text);}
  function goal(t){document.getElementById("w3goal").innerHTML=t;}
- function persist(){if(opts.saveProgress)opts.saveProgress({v:2,a1Done:st.a1,tries:st.tries,grid:st.grid.slice(),stage:st.stage,speedRank:st.speedRank,collected:st.collected.slice(),worldDone:st.worldDone,bestTime:st.bestTime});}
- function updateHud(){var lv=document.getElementById("w3level"),sp=document.getElementById("w3speed"),tm=document.getElementById("w3timer"),money=document.getElementById("w3money"),up=document.getElementById("w3upgrade"),nav=document.getElementById("w3waypoint");if(lv)lv.textContent="Etapa "+st.stage+" / 3";if(sp)sp.textContent="Velocidad "+(1+st.speedRank*.08).toFixed(2)+"×";if(tm)tm.textContent=st.raceActive?"⏱ "+st.raceTime.toFixed(1)+" s":(st.bestTime?"Mejor "+st.bestTime.toFixed(1)+" s":"⏱ Carrera");if(money&&opts.getCoins)money.textContent="🪙 "+opts.getCoins();if(up)up.textContent=st.speedRank>=3?"Velocidad máxima":"🚀 Mejorar · "+(20+st.speedRank*20)+" 🪙";if(nav){var target=null,label="";if(st.stage===1){target={x:-3.4,z:6.6};label=st.a1?"Tico":"Chispa";}else if(st.stage===2){var list=GEAR_PICKUPS.filter(function(p){return st.collected.indexOf(p.id)<0;});list.sort(function(a,b){return Math.hypot(st.px-a.x,st.pz-a.z)-Math.hypot(st.px-b.x,st.pz-b.z);});target=list[0];label="Engranaje";}else{target=st.raceActive?{x:-1,z:-4.6}:{x:-3.4,z:6.6};label=st.raceActive?"Motor":"Chispa";}if(target){var d=Math.atan2(target.x-st.px,st.pz-target.z)-st.yaw;d=((d+Math.PI*2)%(Math.PI*2));var arrows=["⬆","↗","➡","↘","⬇","↙","⬅","↖"];nav.textContent=arrows[Math.round(d/(Math.PI/4))%8]+" "+label+" · "+Math.round(Math.hypot(st.px-target.x,st.pz-target.z))+" m";}else nav.textContent="✅ Engranajes completos";}}
+ function persist(){if(opts.saveProgress)opts.saveProgress({v:2,a1Done:st.a1,tries:st.tries,grid:st.grid.slice(),stage:st.stage,speedRank:st.speedRank,collected:st.collected.slice(),worldDone:st.worldDone,bestTime:st.bestTime,cameraMode:st.cameraMode,cameraDistance:st.cameraDistance});}
+ function updateHud(){var lv=document.getElementById("w3level"),sp=document.getElementById("w3speed"),tm=document.getElementById("w3timer"),money=document.getElementById("w3money"),up=document.getElementById("w3upgrade"),cameraBtn=document.getElementById("w3camera"),nav=document.getElementById("w3waypoint");if(lv)lv.textContent="Etapa "+st.stage+" / 3";if(sp)sp.textContent="Velocidad "+(1+st.speedRank*.08).toFixed(2)+"×";if(tm)tm.textContent=st.raceActive?"⏱ "+st.raceTime.toFixed(1)+" s":(st.bestTime?"Mejor "+st.bestTime.toFixed(1)+" s":"⏱ Carrera");if(money&&opts.getCoins)money.textContent="🪙 "+opts.getCoins();if(up)up.textContent=st.speedRank>=3?"Velocidad máxima":"🚀 Mejorar · "+(20+st.speedRank*20)+" 🪙";if(cameraBtn){cameraBtn.textContent=st.cameraMode==="first"?"3ª":"1ª";cameraBtn.setAttribute("aria-label",st.cameraMode==="first"?"Cambiar a tercera persona":"Cambiar a primera persona");}if(nav){var target=null,label="";if(st.stage===1){target={x:-3.4,z:6.6};label=st.a1?"Tico":"Chispa";}else if(st.stage===2){var list=GEAR_PICKUPS.filter(function(p){return st.collected.indexOf(p.id)<0;});list.sort(function(a,b){return Math.hypot(st.px-a.x,st.pz-a.z)-Math.hypot(st.px-b.x,st.pz-b.z);});target=list[0];label="Engranaje";}else{target=st.raceActive?{x:-1,z:-4.6}:{x:-3.4,z:6.6};label=st.raceActive?"Motor":"Chispa";}if(target){var d=Math.atan2(target.x-st.px,st.pz-target.z)-st.yaw;d=((d+Math.PI*2)%(Math.PI*2));var arrows=["⬆","↗","➡","↘","⬇","↙","⬅","↖"];nav.textContent=arrows[Math.round(d/(Math.PI/4))%8]+" "+label+" · "+Math.round(Math.hypot(st.px-target.x,st.pz-target.z))+" m";}else nav.textContent="✅ Engranajes completos";}}
  function finishStage(level,time){if(level===3){st.worldDone=true;if(time>0&&(!st.bestTime||time<st.bestTime))st.bestTime=time;}st.stage=Math.min(3,Math.max(st.stage,level+1));st.raceActive=false;persist();updateHud();if(opts.onLevelComplete)opts.onLevelComplete({level:level,time:time||0,bestTime:st.bestTime,speedRank:st.speedRank});goal(level===3?"🏆 <b>¡Planeta de las Máquinas completado!</b> Puedes volver a jugar y superar tu tiempo.":("🔓 <b>Etapa "+(level+1)+" desbloqueada</b> · Sigue explorando el planeta."));say("chispa",level===3?"¡Completaste el recorrido del planeta! La ciudad está reparada.":"¡Etapa "+(level+1)+" desbloqueada! Sigue la misión y gana más tuercas.");}
  function upgradeSpeed(){if(st.speedRank>=3)return{ok:false,reason:"max"};var cost=20+st.speedRank*20;if(!opts.spendCoins||!opts.spendCoins(cost))return{ok:false,reason:"coins",cost:cost};st.speedRank++;persist();updateHud();return{ok:true,cost:cost,rank:st.speedRank};}
  function onUpgrade(){var r=upgradeSpeed();if(!r.ok)say("chispa",r.reason==="max"?"¡Ya tienes la velocidad máxima!":"Necesitas "+r.cost+" monedas para mejorar la velocidad.");else say("chispa","¡Mejoraste la velocidad! Ahora puedes recorrer el planeta más rápido.");}
@@ -390,6 +392,7 @@ function mountWorld(opts){
    else say("paco","Esta máquina necesita energía. Primero construye el puente.");}}
  function jump(){if(st.onGround&&!st.build){st.vy=3.5;st.onGround=false;}}
  function kd(e){var k=e.key.toLowerCase();keys[k]=true;
+  if(k==="v"){onCamera();return;}
   if(k==="escape"){if(document.pointerLockElement===canvas)document.exitPointerLock();closeBuild();}
   if(k==="e"||k==="enter"){if(st.build)runTest();else interact();}
   if(k===" "){jump();e.preventDefault();}
@@ -411,14 +414,10 @@ function mountWorld(opts){
   stick.x=dx/max;stick.y=dy/max;
   knob.style.transform="translate(calc(-50% + "+dx+"px), calc(-50% + "+dy+"px))";e.preventDefault();}
  function stickEnd(){stick.active=false;stick.x=0;stick.y=0;stick.id=-1;knob.style.transform="translate(-50%,-50%)";}
- function lookStart(e){if(e.pointerType==="mouse"&&e.button!==0)return;var t=e.changedTouches?e.changedTouches[0]:e;look.id=t.pointerId!==undefined?t.pointerId:(t.identifier!==undefined?t.identifier:"m");look.lx=t.clientX;look.ly=t.clientY;if(t.pointerId!==undefined&&e.currentTarget&&e.currentTarget.setPointerCapture)try{e.currentTarget.setPointerCapture(t.pointerId);}catch(err){}if(e.preventDefault)e.preventDefault();}
- function lookMove(e){if(look.id===-1)return;var t=null;
-  if(e.changedTouches){for(var i=0;i<e.changedTouches.length;i++)if(e.changedTouches[i].identifier===look.id)t=e.changedTouches[i];}else{t=e;if(t.pointerId!==undefined&&t.pointerId!==look.id)return;}
-  if(!t)return;
-  st.yaw=((st.yaw-(t.clientX-look.lx)*0.0055)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
-  st.pitch=clamp(st.pitch-(t.clientY-look.ly)*0.0042,-1.05,1.05);
-  look.lx=t.clientX;look.ly=t.clientY;if(e.preventDefault)e.preventDefault();}
- function lookEnd(e){if(e&&e.pointerId!==undefined&&look.id!==e.pointerId)return;look.id=-1;}
+ function lookStart(e){if(e.pointerType==="mouse"&&e.button!==0)return;var t=e.changedTouches?e.changedTouches[0]:e;look.id=t.pointerId!==undefined?t.pointerId:(t.identifier!==undefined?t.identifier:"m");look.lx=t.clientX;look.ly=t.clientY;if(t.pointerId!==undefined){look.pointers[t.pointerId]={x:t.clientX,y:t.clientY};var ids=Object.keys(look.pointers);if(ids.length===2){var a=look.pointers[ids[0]],b=look.pointers[ids[1]];look.pinch=Math.hypot(a.x-b.x,a.y-b.y);}if(e.currentTarget&&e.currentTarget.setPointerCapture)try{e.currentTarget.setPointerCapture(t.pointerId);}catch(err){}}if(e.preventDefault)e.preventDefault();}
+ function lookMove(e){if(e.pointerId!==undefined){var p=look.pointers[e.pointerId];if(!p)return;var ids=Object.keys(look.pointers);if(ids.length>1&&st.cameraMode==="third"){p.x=e.clientX;p.y=e.clientY;var a=look.pointers[ids[0]],b=look.pointers[ids[1]],dist=Math.hypot(a.x-b.x,a.y-b.y);if(look.pinch)st.cameraDistance=clamp(st.cameraDistance+(look.pinch-dist)*0.018,2.8,8.5);look.pinch=dist;if(e.preventDefault)e.preventDefault();return;}var dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;st.yaw=((st.yaw-dx*0.0055)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);st.pitch=clamp(st.pitch-dy*0.0042,-1.05,1.05);look.lx=e.clientX;look.ly=e.clientY;if(e.preventDefault)e.preventDefault();return;}
+  if(look.id===-1)return;var t=null;if(e.changedTouches){for(var i=0;i<e.changedTouches.length;i++)if(e.changedTouches[i].identifier===look.id)t=e.changedTouches[i];}else t=e;if(!t)return;st.yaw=((st.yaw-(t.clientX-look.lx)*0.0055)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);st.pitch=clamp(st.pitch-(t.clientY-look.ly)*0.0042,-1.05,1.05);look.lx=t.clientX;look.ly=t.clientY;if(e.preventDefault)e.preventDefault();}
+ function lookEnd(e){if(e&&e.pointerId!==undefined){delete look.pointers[e.pointerId];var ids=Object.keys(look.pointers);look.id=ids.length?Number(ids[0]):-1;if(ids.length){var p=look.pointers[ids[0]];look.lx=p.x;look.ly=p.y;}look.pinch=0;return;}look.id=-1;}
  function pdownStick(e){if(e.pointerType!=="touch")stickStart(e);}
  function pmoveWin(e){if(e.pointerType!=="touch"&&stick.active)stickMove(e);}
  function pupWin(e){if(e.pointerType!=="touch")stickEnd();}
@@ -437,8 +436,10 @@ function mountWorld(opts){
  var actBtn=document.getElementById("w3act"),jumpBtn=document.getElementById("w3jump"),
   bClose=document.getElementById("w3bClose"),bTest=document.getElementById("w3test"),
   bClear=document.getElementById("w3clear"),bSay=document.getElementById("w3bSay"),
-  mouseBtn=document.getElementById("w3mouse"),muteBtn=document.getElementById("w3mute"),exitBtn=document.getElementById("w3exit");
+  mouseBtn=document.getElementById("w3mouse"),cameraBtn=document.getElementById("w3camera"),muteBtn=document.getElementById("w3mute"),exitBtn=document.getElementById("w3exit");
  function onAct(){interact();}
+ function onCamera(){st.cameraMode=st.cameraMode==="first"?"third":"first";if(st.cameraMode==="third"&&Math.abs(st.pitch)<0.14)st.pitch=-0.24;updateHud();persist();say("chispa",st.cameraMode==="third"?"Cámara en tercera persona. Puedes orbitar y acercarte con los dedos.":"Cámara en primera persona.");}
+ function onWheel(e){if(st.cameraMode!=="third")return;e.preventDefault();st.cameraDistance=clamp(st.cameraDistance+e.deltaY*0.01,2.8,8.5);persist();}
  function onJump(){jump();}
  function onBClose(){closeBuild();}
  function onBTest(){runTest();}
@@ -450,7 +451,7 @@ function mountWorld(opts){
  actBtn.addEventListener("click",onAct);jumpBtn.addEventListener("click",onJump);speedBtn.addEventListener("click",onUpgrade);
  bClose.addEventListener("click",onBClose);bTest.addEventListener("click",onBTest);
  bClear.addEventListener("click",onBClear);bSay.addEventListener("click",onBSay);
- mouseBtn.addEventListener("click",onMouse);muteBtn.addEventListener("click",onMute);exitBtn.addEventListener("click",onExit);
+ mouseBtn.addEventListener("click",onMouse);cameraBtn.addEventListener("click",onCamera);lookEl.addEventListener("wheel",onWheel,{passive:false});muteBtn.addEventListener("click",onMute);exitBtn.addEventListener("click",onExit);
  function bind(m){
   gl.bindBuffer(gl.ARRAY_BUFFER,m.buf);
   gl.enableVertexAttribArray(loc.aPos);gl.vertexAttribPointer(loc.aPos,3,gl.FLOAT,false,40,0);
@@ -505,8 +506,10 @@ function mountWorld(opts){
    document.getElementById("w3actIcon").textContent=st.near.icon;
    document.getElementById("w3actLabel").textContent=st.near.label;}
   else pr.classList.remove("on");
-  var eye=st.py+Math.sin(st.bob)*0.022*(len>0.01?1:0.35);
-  mMul(mRX(-st.pitch),mMul(mRY(-st.yaw),mT(-st.px,-eye,-st.pz,tmpA),tmpB),view);
+  var eye=st.py+Math.sin(st.bob)*0.022*(len>0.01?1:0.35),cameraX=st.px,cameraY=eye,cameraZ=st.pz;
+  if(st.cameraMode==="third"){var targetY=groundY(st.px,st.pz)+1.0,camLen=st.cameraDistance,cp=Math.cos(st.pitch),dx=Math.sin(st.yaw)*cp*camLen,dz=Math.cos(st.yaw)*cp*camLen;cameraX=st.px+dx;cameraY=targetY-Math.sin(st.pitch)*camLen;cameraZ=st.pz+dz;
+   for(var ci=1;ci<=10;ci++){var ct=ci/10;if(solidAt(st.px+dx*ct,st.pz+dz*ct,0.16)){var safe=Math.max(0.12,(ci-1)/10);cameraX=st.px+dx*safe;cameraY=targetY-Math.sin(st.pitch)*camLen*safe;cameraZ=st.pz+dz*safe;break;}}}
+  mMul(mRX(-st.pitch),mMul(mRY(-st.yaw),mT(-cameraX,-cameraY,-cameraZ,tmpA),tmpB),view);
   gl.clearColor(0,0,0,0);
   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
   gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);
@@ -537,6 +540,7 @@ function mountWorld(opts){
   drawChar(meshes.tico,t.x,t.z,groundY(t.x,t.z),t.walking?0:(t.z<0?Math.PI:0),t.phase,t.walking,t.mood);
   var chYaw=Math.atan2(st.px-st.chispa.x,st.pz-st.chispa.z);
   drawChar(meshes.chispa,st.chispa.x,st.chispa.z,0,chYaw,st.chispa.phase,false,st.a1?2:0);
+  if(st.cameraMode==="third")drawChar(meshes.player,st.px,st.pz,groundY(st.px,st.pz),st.yaw,st.time*8,len>0.01,0);
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
   draw(meshes.shadow,ident,false,0);
   draw(meshes.water,ident,true,st.lit?0.08:0);
@@ -560,10 +564,10 @@ function mountWorld(opts){
    actBtn.removeEventListener("click",onAct);jumpBtn.removeEventListener("click",onJump);
    bClose.removeEventListener("click",onBClose);bTest.removeEventListener("click",onBTest);speedBtn.removeEventListener("click",onUpgrade);
    bClear.removeEventListener("click",onBClear);bSay.removeEventListener("click",onBSay);
-   mouseBtn.removeEventListener("click",onMouse);muteBtn.removeEventListener("click",onMute);exitBtn.removeEventListener("click",onExit);
+   mouseBtn.removeEventListener("click",onMouse);cameraBtn.removeEventListener("click",onCamera);lookEl.removeEventListener("wheel",onWheel);muteBtn.removeEventListener("click",onMute);exitBtn.removeEventListener("click",onExit);
    function del(m){if(m&&m.buf)gl.deleteBuffer(m.buf);}
    del(meshes.static);del(meshes.water);del(meshes.shadow);del(meshes.gearA);del(meshes.gearB);
-   del(meshes.lamp);del(meshes.gate);del(meshes.mark);
+   del(meshes.lamp);del(meshes.gate);del(meshes.mark);meshes.player.forEach(del);
    meshes.tico.forEach(del);meshes.chispa.forEach(del);
    Object.keys(meshes.pieces).forEach(function(k){del(meshes.pieces[k]);});
    gl.deleteProgram(prog);
