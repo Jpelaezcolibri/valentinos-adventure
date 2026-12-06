@@ -370,6 +370,71 @@ select{font-family:inherit;font-weight:600;font-size:13.5px;padding:8px 11px;bor
 .builderActions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.builderStatus{text-align:center;font-weight:700;min-height:24px;color:#24506b}
 @media(max-height:700px){.builderWrap{gap:6px;padding-top:4px}.builderIntro,.builderBoard,.builderPalette{padding:8px}.builderGrid{width:min(100%,340px);gap:5px}.buildSlot{min-height:48px}}
 
+
+/* Ciudad de los Inventores — mundo abierto isométrico */
+#scr-openworld{background:transparent;pointer-events:none;overflow:hidden}
+#scr-openworld>*{pointer-events:auto}
+#scr-openworld .owTop{position:absolute;top:calc(8px + env(safe-area-inset-top));left:10px;right:10px;display:flex;align-items:flex-start;gap:8px;z-index:12}
+.owTop .ib{width:44px;height:44px;min-width:44px}
+.owTopMain{flex:1;min-width:0;background:rgba(255,253,247,.94);border:2.5px solid #fff;border-radius:17px;padding:7px 11px;box-shadow:var(--sh)}
+.owTitle{font-size:clamp(14px,2.7vw,19px);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.owObjective{font-size:clamp(11px,2vw,13px);line-height:1.25;color:#36546e;font-weight:600;margin-top:2px}
+.owBag{display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.owBag .chip{padding:6px 9px;font-size:12px}
+.owToast{position:absolute;top:calc(88px + env(safe-area-inset-top));left:50%;transform:translateX(-50%) translateY(-8px);width:min(90vw,520px);z-index:14;background:rgba(11,79,122,.94);border:2.5px solid #fff;border-radius:16px;padding:10px 14px;color:#fff;font-weight:700;text-align:center;box-shadow:var(--sh);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;font-size:clamp(12px,2.2vw,15px)}
+.owToast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.owPad{position:absolute;left:14px;bottom:calc(16px + env(safe-area-inset-bottom));width:144px;height:144px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:5px;z-index:15;pointer-events:auto;touch-action:none}
+.owDir{border:2.5px solid #fff;border-radius:15px;background:linear-gradient(180deg,rgba(255,253,247,.96),rgba(223,240,248,.92));box-shadow:0 4px 0 rgba(32,52,77,.32),0 6px 14px rgba(0,0,0,.15);font-size:24px;font-weight:700;color:#174b70;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none}
+.owDir:active,.owDir.down{transform:translateY(3px);box-shadow:0 1px 0 rgba(32,52,77,.32)}
+.owDir[data-ow-dir="up"]{grid-column:2;grid-row:1}
+.owDir[data-ow-dir="left"]{grid-column:1;grid-row:2}
+.owDir[data-ow-dir="right"]{grid-column:3;grid-row:2}
+.owDir[data-ow-dir="down"]{grid-column:2;grid-row:3}
+.owPadCore{grid-column:2;grid-row:2;border-radius:50%;background:rgba(23,195,178,.3);border:2px solid rgba(255,255,255,.8)}
+.owAction{position:absolute;right:17px;bottom:calc(28px + env(safe-area-inset-bottom));z-index:15;min-width:112px;min-height:78px;border:4px solid #fff;border-radius:24px;background:linear-gradient(180deg,#FFD35C,#F5A623);box-shadow:0 7px 0 #C77E12,0 12px 24px rgba(16,42,74,.3);font-size:clamp(13px,2.6vw,17px);font-weight:700;color:#5c3a00;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:manipulation}
+.owAction .em{font-size:27px;line-height:1}
+.owAction:active{transform:translateY(5px);box-shadow:0 2px 0 #C77E12}
+.owHelp{position:absolute;left:50%;bottom:calc(13px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:12;background:rgba(255,253,247,.87);border-radius:99px;padding:5px 10px;font-size:10px;font-weight:700;color:#36546e;white-space:nowrap;pointer-events:none}
+.owWordCard{position:absolute;left:50%;top:calc(148px + env(safe-area-inset-top));transform:translateX(-50%);z-index:10;background:rgba(255,253,247,.85);border:1.5px solid #fff;border-radius:99px;padding:5px 10px;font-size:10px;font-weight:700;color:#45617b;white-space:nowrap;pointer-events:none}
+.owAnswers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 8px}
+.owAnswer{border:3px solid #fff;border-radius:17px;background:linear-gradient(180deg,#4FC3F7,#1E88C9);box-shadow:0 5px 0 #14639A;color:#fff;font-size:clamp(17px,3vw,22px);font-weight:700;min-height:58px;padding:8px 4px}
+.owAnswer:active{transform:translateY(3px);box-shadow:0 2px 0 #14639A}
+.owAnswer.good{background:linear-gradient(180deg,#63C96F,#2FA84F);box-shadow:0 5px 0 #1F7A38}
+.owFeedback{min-height:38px;color:#315773;font-weight:700;font-size:13px;line-height:1.4}
+.owBuildGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:14px 0}
+.owBuildSlot{min-width:0;aspect-ratio:1;border:3px dashed #d0ae59;border-radius:13px;background:#fff5c9;font-size:clamp(22px,5vw,35px);display:flex;align-items:center;justify-content:center;position:relative}
+.owBuildSlot::after{content:attr(data-n);position:absolute;bottom:1px;right:4px;font-size:9px;color:#886b28;font-weight:700}
+.owBuildSlot.filled{border-style:solid;border-color:#55ac67;background:#e4f7dd}
+.owBuildSlot.correct{outline:3px solid #65c76c}
+.owBuildPalette{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.owMaterial{min-width:112px;border:3px solid #d6e2eb;background:#fff;border-radius:15px;padding:8px 12px;min-height:55px;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:7px}
+.owMaterial.selected{border-color:#f0ad24;background:#fff0bd;box-shadow:0 0 0 3px rgba(255,201,60,.25)}
+.owMissionMini{font-size:12px;color:#557089;font-weight:600;line-height:1.35;margin-top:6px}
+.pnode.open .pball{background:linear-gradient(160deg,#63D9C5,#138D91);font-size:31px}
+.pnode.build .pball{background:linear-gradient(160deg,#A78BFA,#6741C7)}
+@media(max-width:520px){
+ .owTop{left:6px!important;right:6px!important;gap:5px!important}
+ .owTop .ib{width:39px;height:39px;min-width:39px}
+ .owTopMain{padding:6px 8px;border-radius:13px}
+ .owBag{gap:3px;max-width:112px}
+ .owBag .chip{font-size:10px;padding:5px 6px}
+ .owPad{width:122px;height:122px;left:9px;bottom:calc(12px + env(safe-area-inset-bottom));gap:4px}
+ .owDir{font-size:21px;border-radius:12px}
+ .owAction{right:10px;bottom:calc(22px + env(safe-area-inset-bottom));min-width:92px;min-height:70px;border-radius:20px;padding:7px;font-size:12px}
+ .owAction .em{font-size:24px}
+ .owHelp{display:none}
+ .owWordCard{top:calc(135px + env(safe-area-inset-top));font-size:9px}
+ .owAnswers{gap:5px}
+ .owAnswer{font-size:16px;min-height:54px}
+ .owBuildSlot{border-radius:9px}
+}
+@media(max-height:570px){
+ .owPad{width:106px;height:106px}
+ .owAction{min-height:60px;bottom:12px}
+ .owWordCard{display:none}
+ .owTopMain{padding:4px 8px}
+}
+
 </style>
 </head>
 <body>
@@ -569,6 +634,69 @@ select{font-family:inherit;font-weight:600;font-size:13.5px;padding:8px 11px;bor
  </div>
 </div>
 
+
+<div class="scr" id="scr-openworld" aria-label="Ciudad de los Inventores, mundo abierto">
+ <div class="owTop">
+  <button class="ib" id="owBack" aria-label="Volver al mapa">↩️</button>
+  <div class="owTopMain">
+   <div class="owTitle">🏙️ Ciudad de los Inventores</div>
+   <div class="owObjective" id="owObjective">Busca a Chispa, el ingeniero.</div>
+  </div>
+  <div class="owBag">
+   <span class="chip amber" id="owWood">🪵 0/5</span>
+   <span class="chip teal" id="owStone">🪨 0/2</span>
+  </div>
+ </div>
+ <div class="owToast" id="owToast"></div>
+ <div class="owWordCard">🧠 Estructura · Equilibrio · Materiales · Geometría</div>
+ <div class="owPad" id="owPad" aria-label="Controles de movimiento">
+  <button class="owDir" data-ow-dir="up" aria-label="Arriba">▲</button>
+  <button class="owDir" data-ow-dir="left" aria-label="Izquierda">◀</button>
+  <div class="owPadCore"></div>
+  <button class="owDir" data-ow-dir="right" aria-label="Derecha">▶</button>
+  <button class="owDir" data-ow-dir="down" aria-label="Abajo">▼</button>
+ </div>
+ <button class="owAction" id="owAction"><span class="em">🤝</span><span id="owActionText">INTERACTUAR</span></button>
+ <div class="owHelp">Usa las flechas o toca un lugar para caminar</div>
+ <div class="mod" id="owQuiz">
+  <div class="mbox panel scroll">
+   <div style="font-size:42px;margin-bottom:4px" id="owQuizIcon">🧠</div>
+   <h2 id="owQuizTitle">Reto de Chispa</h2>
+   <div class="sub" id="owQuizQuestion">Escucha y elige la respuesta.</div>
+   <div class="owAnswers" id="owQuizAnswers"></div>
+   <div class="owFeedback" id="owQuizFeedback"></div>
+   <div class="mrow"><button class="b ghost sm" id="owQuizClose">Volver al mundo</button></div>
+  </div>
+ </div>
+ <div class="mod" id="owBuildPanel">
+  <div class="mbox panel scroll">
+   <div style="font-size:42px;margin-bottom:4px">🌉</div>
+   <h2>Construye el puente</h2>
+   <div class="sub">Un puente necesita dos soportes firmes y tres tablas en medio. Coloca las piezas en orden.</div>
+   <div class="owBuildGrid" id="owBuildGrid"></div>
+   <div class="owBuildPalette" id="owBuildPalette"></div>
+   <div class="owMissionMini" id="owBuildStatus">Patrón: piedra · madera · madera · madera · piedra.</div>
+   <div class="mrow">
+    <button class="b ghost sm" id="owBuildReset">↺ Limpiar</button>
+    <button class="b green sm" id="owBuildCheck">Construir puente</button>
+    <button class="b ghost sm" id="owBuildClose">Volver</button>
+   </div>
+  </div>
+ </div>
+ <div class="mod" id="owVictory">
+  <div class="mbox panel scroll">
+   <div style="font-size:62px">🏆</div>
+   <h2>¡Ingeniero de la Ciudad!</h2>
+   <div class="sub">Construiste un puente, aprendiste a contar materiales y descubriste la geometría de las ruedas. ¡La ciudad está conectada!</div>
+   <div class="winStats"><div class="chip amber">🪙 +80 monedas</div><div class="chip violet">⚡ +100 XP</div></div>
+   <div class="mrow">
+    <button class="b green" id="owVictoryContinue">Seguir explorando ➜</button>
+    <button class="b ghost" id="owVictoryMap">🗺️ Mapa</button>
+   </div>
+  </div>
+ </div>
+</div>
+
 <div class="mod" id="mod-pause"><div class="mbox panel scroll">
  <h2>⏸️ Pausa</h2><div class="sub">Descansa un momentico</div>
  <div class="srow"><label>Música</label><input type="range" min="0" max="100" data-vol="music"></div>
@@ -721,7 +849,8 @@ var PATH=[
  {type:"build",buildLevel:1,name:"La Torre Equilibrada",icon:"🗼",desc:"Ordena bloques y descubre cómo mantener el equilibrio."},
  {type:"build",buildLevel:2,name:"La Casa de las Formas",icon:"🏠",desc:"Construye una casa con paredes y techo."},
  {type:"build",buildLevel:3,name:"El Robot de los Números",icon:"🤖",desc:"Completa un robot usando formas y cantidades."},
- {type:"build",buildLevel:4,name:"La Ciudad de Valentino",icon:"🏙️",desc:"Diseña una pequeña ciudad combinando todo lo aprendido."}];
+ {type:"build",buildLevel:4,name:"La Ciudad de Valentino",icon:"🏙️",desc:"Diseña una pequeña ciudad combinando todo lo aprendido."},
+ {type:"open",name:"Ciudad de los Inventores",icon:"🌆",desc:"Explora libremente, reúne materiales y construye un puente hacia el observatorio."}];
 var BUILD_LEVELS=[
  {name:"El Puente de los Inventores",intro:"Construye un puente de madera colocando las tres piezas en los espacios iluminados.",learn:"Patrones y secuencias",target:{3:"wood",4:"wood",5:"wood"},palette:["wood","stone"],reward:{coins:35,xp:25}},
  {name:"La Torre Equilibrada",intro:"Apila tres bloques de piedra en línea recta. ¡Uno encima del otro!",learn:"Orden, altura y equilibrio",target:{1:"stone",4:"stone",7:"stone"},palette:["stone","wood"],reward:{coins:40,xp:30}},
@@ -894,7 +1023,8 @@ var SKILL_NAMES={count:"Contar",number:"Números",add:"Sumas",sub:"Restas",compa
 var BADGES=[
  {id:"first",e:"🐣",n:"Primer Vuelo",d:"Gana tu primera batalla",c:function(s){return s.stars[0]>0;}},
  {id:"shooting",e:"🌠",n:"Estrella Fugaz",d:"3 estrellas en una batalla",c:function(s){return s.stars.some(function(x){return x>=3;});}},
- {id:"champion",e:"👑",n:"Rey de la Isla",d:"Completa las 9 misiones",c:function(s){return s.path>=PATH.length;}},
+ {id:"champion",e:"👑",n:"Rey de la Isla",d:"Completa todas las misiones",c:function(s){return s.path>=PATH.length;}},
+ {id:"inventor",e:"🌉",n:"Gran Ingeniero",d:"Construye el puente y conecta la ciudad",c:function(s){return !!(s.openWorld&&s.openWorld.completed);}},
  {id:"breaker",e:"🪵",n:"Demoledor",d:"Rompe 25 bloques",c:function(s){return s.counters.blocks>=25;}},
  {id:"brain",e:"🧠",n:"Cerebrito",d:"10 retos de números",c:function(s){return (s.skills.add.ok+s.skills.count.ok)>=10;}},
  {id:"riddler",e:"🎩",n:"Adivino",d:"10 adivinanzas",c:function(s){return s.skills.riddle.ok>=10;}},
@@ -918,15 +1048,15 @@ function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
 var RID_TOTAL=0;Object.keys(RIDDLES).forEach(function(k){RID_TOTAL+=RIDDLES[k].length;});
 
 /* ================= PERFIL ================= */
-var SAVE_KEY="valentino_adventure_v13";
+var SAVE_KEY="valentino_adventure_v14";
 function defSkills(){var o={};Object.keys(SKILL_NAMES).forEach(function(k){o[k]={ok:0,try:0};});return o;}
-function defSave(){return{v:13,xp:0,stars:[0,0,0,0,0],best:[0,0,0,0,0],coins:0,path:0,buildDone:[false,false,false,false,false],badges:{},birds:{red:true,yellow:false,blue:false},
+function defSave(){return{v:14,xp:0,stars:[0,0,0,0,0],best:[0,0,0,0,0],coins:0,path:0,buildDone:[false,false,false,false,false],openWorld:{step:0,wood:0,stone:0,got:[],bridgeBuilt:false,completed:false,rewarded:false,player:{x:7.5,y:13.5}},badges:{},birds:{red:true,yellow:false,blue:false},
  counters:{launches:0,pigs:0,blocks:0,facts:0,gates:0,dailies:0,parties:0},skills:defSkills(),learn:{tier:0,streak:0,miss:0},factsSeen:[],ridSeen:[],
  daily:{date:"",done:[false,false,false]},party:{names:["Valentino","Amigo 1"],level:0,avatars:[]},
  set:{music:.5,sfx:.85,amb:.4,muted:false,voice:true,rate:.9,haptic:true,quality:"auto",diff:"auto",tut:false}};}
 var S=defSave();
 function loadSave(){try{
- var keys=[SAVE_KEY,"valentino_adventure_v12","valentino_adventure_v11","valentino_adventure_v10","valentino_adventure_v9","valentino_adventure_v8","valentino_adventure_v7","valentino_adventure_v6","valentino_adventure_v5","valentino_adventure_v4","valentino_adventure_v3"],raw=null;
+ var keys=[SAVE_KEY,"valentino_adventure_v13","valentino_adventure_v12","valentino_adventure_v11","valentino_adventure_v10","valentino_adventure_v9","valentino_adventure_v8","valentino_adventure_v7","valentino_adventure_v6","valentino_adventure_v5","valentino_adventure_v4","valentino_adventure_v3"],raw=null;
  for(var q=0;q<keys.length&&!raw;q++)raw=localStorage.getItem(keys[q]);
  if(raw){var d=JSON.parse(raw),b=defSave();S=b;
   Object.keys(d).forEach(function(k){if(["skills","counters","set","learn","birds","daily","party"].indexOf(k)<0&&d[k]!==undefined)S[k]=d[k];});
@@ -943,8 +1073,13 @@ function loadSave(){try{
   S.best=(d.best||b.best).slice(0,5);while(S.best.length<5)S.best.push(0);
   S.path=clamp(d.path|0,0,PATH.length);
   S.buildDone=(Array.isArray(d.buildDone)?d.buildDone:b.buildDone).slice(0,5);while(S.buildDone.length<5)S.buildDone.push(false);
+  ensureOpenWorldSave();
  }
 }catch(e){S=defSave();}}
+function ensureOpenWorldSave(){
+ var d=S.openWorld||{};S.openWorld={step:clamp(d.step|0,0,5),wood:clamp(d.wood|0,0,5),stone:clamp(d.stone|0,0,2),got:Array.isArray(d.got)?d.got.filter(function(x){return typeof x==="string";}):[],bridgeBuilt:!!d.bridgeBuilt,completed:!!d.completed,rewarded:!!d.rewarded,player:{x:clamp(d.player&&isFinite(d.player.x)?d.player.x:7.5,1,14),y:clamp(d.player&&isFinite(d.player.y)?d.player.y:13.5,1,14)}};
+ if(S.openWorld.completed){S.openWorld.step=5;S.openWorld.bridgeBuilt=true;}
+}
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
 function totalStars(){return S.stars.reduce(function(a,b){return a+b;},0);}
 function levelFromXp(x){return Math.floor(Math.sqrt(Math.max(0,x)/40))+1;}
@@ -1477,7 +1612,7 @@ function drawTrajectory(){if(!G.aiming||!G.loaded)return;
   ctx.beginPath();ctx.arc(px,py,Math.max(2.4,SC*.08),0,7);ctx.fill();
   x+=vx*.055;y+=vy*.055;vy-=18*.055;}
  ctx.globalAlpha=1;}
-function render(t){drawSky();drawScenery(t);
+function render(t){if(OW.active){drawOpenWorld(t);return;}drawSky();drawScenery(t);
  var bp=G.loaded?{x:G.loaded.x,y:G.loaded.y}:null;
  drawSling(bp);
  var i,b;
@@ -1680,7 +1815,8 @@ function showScreen(id){var scrs=document.querySelectorAll(".scr");
   if(id==="scr-map")renderMap();
   if(id==="scr-friends")renderFriends();
   if(id==="scr-collect")renderCollection();
-  if(id==="scr-settings"){syncSettings();updateDiag();}}}
+  if(id==="scr-settings"){syncSettings();updateDiag();}
+  if(id==="scr-openworld"){renderOpenWorldHud();}}}
 function goHome(){cleanupLevel();G.party=false;showScreen("scr-home");}
 function setMuteIcons(){var href=S.set.muted?"#i-mute":"#i-snd";
  ["wMute","homeMute","btnMute"].forEach(function(id){var u=$(id).querySelector("use");if(u)u.setAttribute("href",href);});
@@ -1749,10 +1885,11 @@ function openDaily(kind,i){
 function renderMap(){$("mapStars").textContent=totalStars();var wrap=$("pathWrap");wrap.innerHTML="";
  PATH.forEach(function(n,idx){var state=idx<S.path?"done":(idx===S.path?"current":"locked");
   var node=document.createElement("div");
-  node.className="pnode "+(n.type==="boss"?"boss":(n.type==="gate"?"gate":"battle"))+" "+state;
-  var tag=n.type==="build"?'<span class="ptag j">CONSTRUCCIÓN</span>':(n.type==="battle"?'<span class="ptag b">BATALLA</span>':(n.type==="boss"?'<span class="ptag j">JEFE FINAL</span>':'<span class="ptag g">MISIÓN</span>'));
+  node.className="pnode "+(n.type==="boss"?"boss":(n.type==="gate"?"gate":(n.type==="open"?"open":(n.type==="build"?"build":"battle"))))+" "+state;
+  var tag=n.type==="open"?'<span class="ptag j">MUNDO ABIERTO</span>':(n.type==="build"?'<span class="ptag j">CONSTRUCCIÓN</span>':(n.type==="battle"?'<span class="ptag b">BATALLA</span>':(n.type==="boss"?'<span class="ptag j">JEFE FINAL</span>':'<span class="ptag g">MISIÓN</span>')));
   var st="";
   if(n.type==="build"){st='<div class="ps">'+(S.buildDone[n.buildLevel]?"✔ Construido":"🧱 Por construir")+'</div>';}
+  else if(n.type==="open"){st='<div class="ps">'+(S.openWorld.completed?"✔ Ciudad conectada":"🌉 "+S.openWorld.wood+"/5 tablas · "+S.openWorld.stone+"/2 piedras")+'</div>';}
   else if(n.type!=="gate"){var s=S.stars[n.level];st='<div class="ps">'+"★".repeat(s)+"☆".repeat(3-s)+'</div>';}
   else if(idx<S.path)st='<div class="ps" style="color:#2FA84F">✔ Completada</div>';
   var rw=n.reward?((n.reward.unlock?"🐦 "+BIRDS[n.reward.unlock].name+" · ":"")+"+"+(n.reward.coins||0)+" 🪙"):"";
@@ -1760,6 +1897,7 @@ function renderMap(){$("mapStars").textContent=totalStars();var wrap=$("pathWrap
    '<h3>'+(idx+1)+'. '+n.name+'</h3><div class="pd">'+n.desc+(rw?' · '+rw:'')+'</div>'+st+'</div>';
   node.querySelector(".pball").onclick=function(){AU.unlock();AU.sfx("click");
    if(state==="locked"){say("Primero completa la misión anterior. ¡Tú puedes, Valentino!");return;}
+   if(n.type==="open"){startOpenWorld(idx);return;}
    if(state==="current"){launchNode(idx);return;}
    if(n.type==="build"){startBuilder(n.buildLevel,idx);return;}
    if(n.type==="gate")startChallenge({kind:n.kind==="riddle"?"riddle":"math",force:n.kind==="riddle"?null:n.kind,
@@ -1812,6 +1950,7 @@ function nextBuilder(){AU.sfx("click");var next=BUILDER.level+1;
 function launchNode(idx){
  try{
   var n=PATH[idx];if(!n){goHome();return;}
+  if(n.type==="open"){startOpenWorld(idx);return;}
   if(n.type==="build"){startBuilder(n.buildLevel,idx);return;}
   if(n.type==="battle")startLevel(n.level,idx,false);
   else if(n.type==="boss")startChallenge({kind:"riddle",title:"👑 El Guardián de la Fortaleza",
@@ -2098,6 +2237,336 @@ function renderCollection(){$("colCoins").textContent=S.coins;$("colStars").text
   "🚪 Misiones: <b>"+c.gates+"</b> · 📅 Diarias: <b>"+c.dailies+"</b> · 👫 Con amigos: <b>"+c.parties+"</b><br>"+
   "💡 Descubrimientos: <b>"+c.facts+"</b> · ⚡ XP: <b>"+S.xp+"</b> · Nivel <b>"+levelFromXp(S.xp)+"</b> · "+TIER_NAMES[effTier()];}
 
+
+/* ================= CIUDAD DE LOS INVENTORES: MUNDO ABIERTO ================= */
+var OW={active:false,step:0,wood:0,stone:0,got:[],bridgeBuilt:false,completed:false,rewarded:false,
+ player:{x:7.5,y:13.5},target:null,keys:{up:false,down:false,left:false,right:false},tile:40,
+ pathNode:null,selected:"wood",placed:["","","","",""],quiz:"",toastTimer:null,lastBlocked:0};
+var OW_PICKUPS=[
+ {id:"plank1",type:"wood",x:3.2,y:13.1},{id:"plank2",type:"wood",x:7.8,y:13.7},
+ {id:"plank3",type:"wood",x:11.6,y:11.8},{id:"plank4",type:"wood",x:2.1,y:9.7},
+ {id:"plank5",type:"wood",x:10.1,y:9.5},{id:"stone1",type:"stone",x:4.1,y:14.4},
+ {id:"stone2",type:"stone",x:12.7,y:13.4}];
+var OW_NPCS=[{id:"chispa",x:5.1,y:11.2},{id:"rulo",x:9.5,y:3.1}];
+function saveOpenWorld(){
+ S.openWorld={step:OW.step,wood:OW.wood,stone:OW.stone,got:OW.got.slice(),bridgeBuilt:OW.bridgeBuilt,
+  completed:OW.completed,rewarded:OW.rewarded,player:{x:OW.player.x,y:OW.player.y}};
+ persist();
+}
+function openWorldToast(msg,speak){
+ var el=$("owToast");if(!el)return;
+ el.textContent=msg;el.classList.add("on");clearTimeout(OW.toastTimer);
+ OW.toastTimer=setTimeout(function(){el.classList.remove("on");},3600);
+ if(speak!==false)VOX.say(msg);
+}
+function openWorldObjective(){
+ var obj=[
+  "MISIÓN 1/4 · Busca a Chispa, el ingeniero.",
+  "MISIÓN 2/4 · Reúne cinco tablas y dos piedras.",
+  "MISIÓN 2/4 · Vuelve con Chispa y cuenta tus materiales.",
+  "MISIÓN 3/4 · Diseña un puente equilibrado.",
+  "MISIÓN 4/4 · Cruza el puente y encuentra al robot Rulo.",
+  "¡Ciudad conectada! Puedes explorar libremente."
+ ];
+ return obj[OW.step]||obj[5];
+}
+function openWorldNear(x,y,r){return Math.hypot(OW.player.x-x,OW.player.y-y)<=r;}
+function openWorldNearestPickup(){
+ var best=null,dist=1.25;
+ for(var i=0;i<OW_PICKUPS.length;i++){var p=OW_PICKUPS[i];if(OW.got.indexOf(p.id)>=0)continue;
+  var d=Math.hypot(OW.player.x-p.x,OW.player.y-p.y);if(d<dist){dist=d;best=p;}}
+ return best;
+}
+function renderOpenWorldHud(){
+ if(!$("owObjective"))return;
+ $("owObjective").textContent=openWorldObjective();
+ $("owWood").textContent="🪵 "+OW.wood+"/5";
+ $("owStone").textContent="🪨 "+OW.stone+"/2";
+ var label="EXPLORAR",icon="🔎";
+ var chispa=OW_NPCS[0],rulo=OW_NPCS[1],pickup=OW.step===1?openWorldNearestPickup():null;
+ if(pickup){label="RECOGER";icon=pickup.type==="wood"?"🪵":"🪨";}
+ else if((OW.step===0||OW.step===1||OW.step===2||OW.step===3)&&openWorldNear(chispa.x,chispa.y,1.55)){label="HABLAR";icon="💬";}
+ else if((OW.step===4||OW.step===5)&&openWorldNear(rulo.x,rulo.y,1.7)){label="HABLAR";icon="🤖";}
+ $("owActionText").textContent=label;$("owAction").querySelector(".em").textContent=icon;
+}
+function startOpenWorld(pathNode){
+ cleanupLevel();ensureOpenWorldSave();
+ OW.step=S.openWorld.step;OW.wood=S.openWorld.wood;OW.stone=S.openWorld.stone;OW.got=S.openWorld.got.slice();
+ OW.bridgeBuilt=S.openWorld.bridgeBuilt;OW.completed=S.openWorld.completed;OW.rewarded=S.openWorld.rewarded;
+ OW.player={x:S.openWorld.player.x,y:S.openWorld.player.y};OW.target=null;OW.keys={up:false,down:false,left:false,right:false};
+ OW.pathNode=pathNode===undefined?PATH.findIndex(function(n){return n.type==="open";}):pathNode;
+ OW.active=true;OW.tile=clamp(Math.min(W/9.2,H/11),25,52);
+ showScreen("scr-openworld");renderOpenWorldHud();
+ if(OW.step===0)openWorldToast("¡Bienvenido a la Ciudad de los Inventores! Busca a Chispa, el ingeniero, y toca HABLAR cuando estés cerca.");
+ else if(OW.step===5)openWorldToast("¡Qué bueno verte otra vez, ingeniero! El puente sigue conectado.");
+ else openWorldToast("¡Seguimos la aventura! "+openWorldObjective());
+}
+function leaveOpenWorld(){
+ if(OW.active)saveOpenWorld();
+ OW.active=false;OW.target=null;OW.keys={up:false,down:false,left:false,right:false};
+ ["owQuiz","owBuildPanel","owVictory"].forEach(function(id){$(id).classList.remove("on");});
+ showScreen("scr-map");
+}
+function openWorldTap(e){
+ var rect=cv.getBoundingClientRect(),px=e.clientX-rect.left,py=e.clientY-rect.top;
+ var tile=OW.tile||clamp(Math.min(W/9.2,H/11),25,52);
+ var dx=(px-W*.5)/tile,dy=(py-H*.53)/(tile*.25);
+ var wx=OW.player.x+dx+dy,wy=OW.player.y-dx+dy;
+ OW.target={x:clamp(wx,.7,15.3),y:clamp(wy,.7,15.3)};
+}
+function openWorldBlocked(x,y){
+ if(x<.65||x>14.35||y<.65||y>14.35)return true;
+ if(y>6.35&&y<8.65){
+  if(!(OW.bridgeBuilt&&x>6.35&&x<7.75))return true;
+ }
+ return false;
+}
+function updateOpenWorld(dt){
+ var ix=(OW.keys.right?1:0)-(OW.keys.left?1:0),iy=(OW.keys.down?1:0)-(OW.keys.up?1:0);
+ if(OW.target&&ix===0&&iy===0){
+  ix=OW.target.x-OW.player.x;iy=OW.target.y-OW.player.y;
+  if(Math.hypot(ix,iy)<.18){OW.target=null;ix=iy=0;}
+ }
+ var len=Math.hypot(ix,iy);
+ if(len>.01){
+  ix/=len;iy/=len;
+  var speed=3.0,step=speed*Math.min(dt,.05);
+  var nx=OW.player.x+ix*step,ny=OW.player.y+iy*step;
+  if(!openWorldBlocked(nx,OW.player.y))OW.player.x=nx;
+  if(!openWorldBlocked(OW.player.x,ny))OW.player.y=ny;
+  if(openWorldBlocked(nx,ny)&&OW.target){OW.target=null;}
+ }
+ renderOpenWorldHud();
+}
+function openWorldInteract(){
+ if(!OW.active)return;
+ AU.unlock();VOX.warm();AU.sfx("click");
+ var pickup=OW.step===1?openWorldNearestPickup():null;
+ if(pickup){
+  if(pickup.type==="wood")OW.wood=Math.min(5,OW.wood+1);else OW.stone=Math.min(2,OW.stone+1);
+  OW.got.push(pickup.id);saveOpenWorld();AU.sfx(pickup.type==="wood"?"wood":"stone");haptic(16);
+  if(OW.wood===5&&OW.stone===2){
+   OW.step=2;saveOpenWorld();
+   openWorldToast("¡Excelente! Juntaste cinco tablas y dos piedras. Vuelve con Chispa para contar tus materiales.");
+  }else openWorldToast(pickup.type==="wood"?"¡Tabla recogida! Una tabla es una pieza larga de madera.":"¡Piedra recogida! Las piedras pueden sostener estructuras.");
+  renderOpenWorldHud();return;
+ }
+ var chispa=OW_NPCS[0],rulo=OW_NPCS[1];
+ if(openWorldNear(chispa.x,chispa.y,1.65)){
+  if(OW.step===0){
+   OW.step=1;saveOpenWorld();
+   openWorldToast("¡Hola, Valentino! Soy Chispa. Para construir un puente necesitamos materiales: cinco tablas de madera y dos piedras. ¡Vamos a buscarlos!");
+  }else if(OW.step===1){
+   openWorldToast("¡Busca por toda la zona! Necesitamos cinco tablas de madera y dos piedras. Toca RECOGER cuando estés al lado de cada material.");
+  }else if(OW.step===2){
+   startOpenWorldQuiz("sum");
+  }else if(OW.step===3){
+   openWorldBuildPanel();
+  }else openWorldToast("¡Nuestro puente ya está listo! Ahora puedes ayudar a Rulo, el robot, al otro lado del río.");
+  renderOpenWorldHud();return;
+ }
+ if(openWorldNear(rulo.x,rulo.y,1.8)){
+  if(OW.step===4)startOpenWorldQuiz("shape");
+  else if(OW.step===5)openWorldToast("¡Gracias, ingeniero! Recuerda: el círculo rueda, el cuadrado tiene cuatro lados y el triángulo tiene tres.");
+  else openWorldToast(OW.bridgeBuilt?"Busca a Rulo en el observatorio, al otro lado del puente.":"Primero necesitamos construir el puente para cruzar el río.");
+  return;
+ }
+ if(OW.step===1)openWorldToast("Explora la ciudad. Acércate a una tabla 🪵 o una piedra 🪨 y toca el botón de acción para recogerla.",false);
+ else openWorldToast("Acércate a Chispa o a Rulo y toca el botón de acción para hablar.",false);
+}
+function startOpenWorldQuiz(kind){
+ OW.quiz=kind;$("owQuiz").classList.add("on");
+ var choices,question,title,icon;
+ if(kind==="sum"){
+  title="La cuenta de los materiales";icon="🧮";
+  question="Tenemos cinco tablas y dos piedras. ¿Cuántas piezas tenemos en total?";
+  choices=[{v:6,t:"6 piezas"},{v:7,t:"7 piezas"},{v:8,t:"8 piezas"}];
+  $("owQuizFeedback").textContent="Pista: cuenta cinco tablas y sigue contando: seis, siete.";
+  VOX.say("Vamos a contar los materiales, Valentino. Cinco tablas más dos piedras. ¿Cuántas piezas tenemos en total?");
+ }else{
+  title="La rueda del carrito";icon="⚙️";
+  question="Rulo quiere que su carrito pueda rodar. ¿Qué forma necesita para sus ruedas?";
+  choices=[{v:"circle",t:"⭕ Círculo"},{v:"square",t:"🟦 Cuadrado"},{v:"triangle",t:"🔺 Triángulo"}];
+  $("owQuizFeedback").textContent="Pista: una rueda no tiene esquinas y puede rodar.";
+  VOX.say("¡Hola, Valentino! Mi carrito necesita ruedas. ¿Qué forma geométrica puede rodar sin tener esquinas?");
+ }
+ $("owQuizTitle").textContent=title;$("owQuizIcon").textContent=icon;$("owQuizQuestion").textContent=question;
+ var box=$("owQuizAnswers");box.innerHTML="";
+ choices.forEach(function(c){var b=document.createElement("button");b.className="owAnswer";b.textContent=c.t;
+  b.onclick=function(){answerOpenWorldQuiz(c.v,b);};box.appendChild(b);});
+}
+function answerOpenWorldQuiz(value,button){
+ if(OW.quiz==="sum"){
+  if(value===7){
+   button.classList.add("good");AU.sfx("coin");$("owQuizFeedback").textContent="¡Correcto! Cinco más dos son siete. ¡Ya sabemos cuántas piezas tenemos!";
+   VOX.say("¡Exacto! Cinco más dos son siete. Hay siete piezas. ¡Ahora vamos a construir!");
+   setTimeout(function(){$("owQuiz").classList.remove("on");OW.step=3;saveOpenWorld();openWorldBuildPanel();},850);
+  }else{
+   AU.sfx("wrong");$("owQuizFeedback").textContent="¡Casi! Cuenta desde cinco: seis… siete. ¡Inténtalo otra vez.";
+   VOX.say("¡Casi! Cuenta cinco y después dos más: seis, siete.");
+  }
+ }else{
+  if(value==="circle"){
+   button.classList.add("good");AU.sfx("win");
+   $("owQuizFeedback").textContent="¡Correcto! El círculo no tiene esquinas y permite que la rueda gire.";
+   VOX.say("¡Muy bien! El círculo no tiene esquinas. Por eso las ruedas pueden girar.");
+   setTimeout(function(){$("owQuiz").classList.remove("on");completeOpenWorld();},900);
+  }else{
+   AU.sfx("wrong");$("owQuizFeedback").textContent="¡Vamos a pensar! Las ruedas son redondas y no tienen esquinas.";
+   VOX.say("Esa forma tiene esquinas. Busca una forma redonda que pueda rodar.");
+  }
+ }
+}
+function openWorldBuildPanel(){
+ OW.placed=["","","","",""];OW.selected="wood";renderOpenWorldBuild();$("owBuildPanel").classList.add("on");
+ VOX.say("Vamos a construir el puente. Coloca piedra en los dos extremos para crear los soportes. En el centro coloca tres tablas de madera. Así tendremos una estructura equilibrada.");
+}
+function renderOpenWorldBuild(){
+ var grid=$("owBuildGrid");grid.innerHTML="";
+ var icons={wood:"🪵",stone:"🪨"};
+ OW.placed.forEach(function(mat,i){var b=document.createElement("button");b.className="owBuildSlot"+(mat?" filled":"");
+  b.setAttribute("data-n",String(i+1));b.setAttribute("aria-label","Espacio "+(i+1));
+  b.textContent=mat?icons[mat]:"＋";b.onclick=function(){OW.placed[i]=OW.selected;renderOpenWorldBuild();AU.sfx("click");};
+  grid.appendChild(b);});
+ var pal=$("owBuildPalette");pal.innerHTML="";
+ [{id:"wood",t:"🪵 Madera"},{id:"stone",t:"🪨 Piedra"}].forEach(function(m){var b=document.createElement("button");
+  b.className="owMaterial"+(OW.selected===m.id?" selected":"");b.textContent=m.t;
+  b.onclick=function(){OW.selected=m.id;renderOpenWorldBuild();AU.sfx("click");};pal.appendChild(b);});
+}
+function checkOpenWorldBridge(){
+ var target=["stone","wood","wood","wood","stone"];
+ var ok=target.every(function(v,i){return OW.placed[i]===v;});
+ if(!ok){
+  $("owBuildStatus").textContent="¡Casi! Los dos soportes de piedra van en los extremos. Las tres tablas de madera van en medio.";
+  AU.sfx("wrong");VOX.say("¡Casi! Recuerda: piedra en los extremos para sostener, y tres tablas de madera en el centro. Prueba otra vez.");return;
+ }
+ if(OW.wood<5||OW.stone<2){
+  $("owBuildStatus").textContent="Todavía faltan materiales. Busca cinco tablas y dos piedras.";
+  VOX.say("Todavía necesitamos más materiales. Busca las cinco tablas y las dos piedras.");return;
+ }
+ OW.bridgeBuilt=true;OW.step=4;OW.target=null;saveOpenWorld();
+ $("owBuildPanel").classList.remove("on");AU.sfx("win");confetti(24);haptic([20,35,20]);
+ openWorldToast("¡Puente construido! Las piedras son los soportes y las tablas forman el camino. Cruza por el puente y busca a Rulo.");
+}
+function completeOpenWorld(){
+ OW.step=5;OW.completed=true;OW.bridgeBuilt=true;OW.target=null;
+ if(!OW.rewarded){grant({coins:80,xp:100});OW.rewarded=true;}
+ if(OW.pathNode==null||OW.pathNode<0)OW.pathNode=PATH.findIndex(function(n){return n.type==="open";});
+ if(OW.pathNode>=0)S.path=Math.max(S.path,OW.pathNode+1);
+ saveOpenWorld();checkBadges();
+ $("owVictory").classList.add("on");confetti(55);haptic([30,60,30]);
+}
+function owProject(x,y,z){
+ var t=OW.tile||clamp(Math.min(W/9.2,H/11),25,52),p=OW.player;
+ return{x:W*.5+(x-y-(p.x-p.y))*t*.5,y:H*.53+(x+y-(p.x+p.y))*t*.25-z*t*.72};
+}
+function owPoly(points,fill,stroke){
+ ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);
+ for(var i=1;i<points.length;i++)ctx.lineTo(points[i].x,points[i].y);
+ ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+ if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}
+}
+function owTile(x,y,fill){
+ var t=OW.tile,p=owProject(x+.5,y+.5,0),w=t*.5,h=t*.25;
+ owPoly([{x:p.x,y:p.y-h},{x:p.x+w,y:p.y},{x:p.x,y:p.y+h},{x:p.x-w,y:p.y}],fill,"rgba(38,105,78,.16)");
+}
+function owCuboid(x,y,w,d,h,top,left,right){
+ var a=owProject(x,y,0),b=owProject(x+w,y,0),c=owProject(x+w,y+d,0),dd=owProject(x,y+d,0);
+ var A=owProject(x,y,h),B=owProject(x+w,y,h),C=owProject(x+w,y+d,h),D=owProject(x,y+d,h);
+ owPoly([dd,c,C,D],left);owPoly([b,c,C,B],right);owPoly([A,B,C,D],top,"rgba(255,255,255,.25)");
+}
+function owCharacter(x,y,shirt,accent,label,player,t){
+ var p=owProject(x+.5,y+.5,0),bob=player?Math.sin(t*9)*1.8:Math.sin(t*2.4)*1.2;
+ ctx.save();ctx.translate(p.x,p.y+bob);
+ ctx.fillStyle="rgba(18,52,61,.22)";ctx.beginPath();ctx.ellipse(0,2,OW.tile*.24,OW.tile*.10,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#27445a";ctx.fillRect(-OW.tile*.105,-OW.tile*.22,OW.tile*.09,OW.tile*.23);
+ ctx.fillRect(OW.tile*.015,-OW.tile*.22,OW.tile*.09,OW.tile*.23);
+ ctx.fillStyle=shirt;ctx.fillRect(-OW.tile*.19,-OW.tile*.55,OW.tile*.38,OW.tile*.34);
+ ctx.fillStyle=accent;ctx.fillRect(-OW.tile*.23,-OW.tile*.53,OW.tile*.08,OW.tile*.27);
+ ctx.fillRect(OW.tile*.15,-OW.tile*.53,OW.tile*.08,OW.tile*.27);
+ ctx.fillStyle="#F8C999";ctx.fillRect(-OW.tile*.17,-OW.tile*.88,OW.tile*.34,OW.tile*.30);
+ ctx.fillStyle=player?"#3d663c":"#35465d";ctx.fillRect(-OW.tile*.19,-OW.tile*.93,OW.tile*.38,OW.tile*.10);
+ ctx.fillStyle="#20344D";ctx.fillRect(-OW.tile*.09,-OW.tile*.77,OW.tile*.035,OW.tile*.045);ctx.fillRect(OW.tile*.055,-OW.tile*.77,OW.tile*.035,OW.tile*.045);
+ ctx.fillStyle="#fff";ctx.fillRect(-OW.tile*.065,-OW.tile*.775,OW.tile*.012,OW.tile*.014);ctx.fillRect(OW.tile*.08,-OW.tile*.775,OW.tile*.012,OW.tile*.014);
+ ctx.strokeStyle="#9b5c44";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-OW.tile*.045,-OW.tile*.68);ctx.quadraticCurveTo(0,-OW.tile*.635,OW.tile*.055,-OW.tile*.68);ctx.stroke();
+ if(label){
+  ctx.font="700 "+Math.max(10,OW.tile*.22)+"px system-ui";var ww=ctx.measureText(label).width+14;
+  ctx.fillStyle="rgba(255,253,247,.94)";ctx.fillRect(-ww/2,-OW.tile*1.18,ww,OW.tile*.31);
+  ctx.fillStyle="#20344D";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(label,0,-OW.tile*1.025);
+ }
+ ctx.restore();
+}
+function drawOpenWorld(t){
+ var sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#70D1F0");sky.addColorStop(.52,"#B4EAF0");sky.addColorStop(1,"#8DD17A");
+ ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ var sun=owProject(13,1,0);ctx.fillStyle="rgba(255,245,190,.75)";ctx.beginPath();ctx.arc(W*.84,H*.18,Math.min(W,H)*.07,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="rgba(255,255,255,.46)";
+ for(var c=0;c<5;c++){var cx=(c*W*.27+(t*5*c%W))%W;ctx.beginPath();ctx.ellipse(cx,H*(.14+(c%2)*.08),30,10,0,0,7);ctx.ellipse(cx+18,H*(.13+(c%2)*.08),22,12,0,0,7);ctx.fill();}
+ /* Suelo isométrico: la ciudad ocupa una cuadrícula de 16 × 16. */
+ for(var sum=0;sum<=30;sum++)for(var x=0;x<16;x++){
+  var y=sum-x;if(y<0||y>=16)continue;
+  var p=owProject(x+.5,y+.5,0);if(p.x<-OW.tile||p.x>W+OW.tile||p.y<-OW.tile||p.y>H+OW.tile)continue;
+  var water=(y===7||y===8),bridge=water&&OW.bridgeBuilt&&x===7;
+  var plaza=(x>=3&&x<=6&&y>=10&&y<=12),road=(y===11&&x>=6&&x<=10)||(x===7&&y>=9&&y<=13);
+  var fill=water&&!bridge?"#4FC1D6":bridge?"#B77A43":plaza?"#DCCB9B":road?"#C9B88D":((x+y)%3===0?"#74C96B":((x+y)%3===1?"#80D273":"#77CC6C"));
+  owTile(x,y,fill);
+  if(water&&!bridge){
+   ctx.strokeStyle="rgba(230,255,255,.38)";ctx.lineWidth=1.5;
+   ctx.beginPath();ctx.moveTo(p.x-OW.tile*.18,p.y);ctx.quadraticCurveTo(p.x,p.y-OW.tile*.08,p.x+OW.tile*.18,p.y);ctx.stroke();
+  }
+  if(bridge){
+   ctx.strokeStyle="#80502D";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x-OW.tile*.18,p.y);ctx.lineTo(p.x+OW.tile*.18,p.y);ctx.stroke();
+  }
+ }
+ /* Talleres y observatorio. */
+ owCuboid(2.1,10.1,2.5,1.8,1.15,"#F3C56A","#B97942","#9E6035");
+ owCuboid(2.35,10.35,2.0,1.4,1.35,"#F58E55","#D9784D","#B85B3D");
+ var roof=owProject(3.35,10.55,1.55);ctx.fillStyle="#C34A3B";ctx.beginPath();ctx.moveTo(roof.x-OW.tile*.68,roof.y+OW.tile*.10);ctx.lineTo(roof.x,roof.y-OW.tile*.42);ctx.lineTo(roof.x+OW.tile*.68,roof.y+OW.tile*.10);ctx.closePath();ctx.fill();
+ owCuboid(8.8,1.45,2.4,2.0,1.65,"#B9C8E8","#778AB9","#596E9E");
+ owCuboid(9.2,1.75,1.6,1.45,1.88,"#D9E7F6","#879FC9","#6C83B5");
+ var dome=owProject(10,2.4,2.0);ctx.fillStyle="#8C6FF0";ctx.beginPath();ctx.arc(dome.x,dome.y,OW.tile*.40,Math.PI,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#FFE082";ctx.beginPath();ctx.arc(dome.x,dome.y-OW.tile*.15,OW.tile*.10,0,7);ctx.fill();
+ /* Árboles, arbustos y faroles. */
+ var trees=[[1,4],[3,7],[12,4],[14,10],[1,12],[13,13],[5,3],[11,5],[2,3],[14,3]];
+ trees.forEach(function(tr,i){
+  var p=owProject(tr[0],tr[1],0),s=OW.tile;
+  ctx.fillStyle="rgba(20,70,49,.22)";ctx.beginPath();ctx.ellipse(p.x,p.y+2,s*.22,s*.10,0,0,7);ctx.fill();
+  owCuboid(tr[0]+.36,tr[1]+.36,.28,.28,.55,"#9B633D","#75462E","#68402B");
+  ctx.fillStyle=i%2?"#2F9E62":"#39A85B";ctx.beginPath();ctx.arc(p.x,p.y-s*.65,s*.34,0,7);ctx.fill();
+  ctx.fillStyle=i%2?"#61C66A":"#7AD76D";ctx.beginPath();ctx.arc(p.x-s*.12,p.y-s*.76,s*.22,0,7);ctx.fill();
+ });
+ /* Coleccionables flotantes. */
+ OW_PICKUPS.forEach(function(it){
+  if(OW.got.indexOf(it.id)>=0)return;
+  var p=owProject(it.x,it.y,.25+Math.sin(t*3+it.x)*.06);
+  ctx.fillStyle="rgba(35,74,62,.2)";ctx.beginPath();ctx.ellipse(p.x,p.y+OW.tile*.24,OW.tile*.22,OW.tile*.08,0,0,7);ctx.fill();
+  ctx.font=Math.round(OW.tile*.52)+"px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(it.type==="wood"?"🪵":"🪨",p.x,p.y);
+  if(Math.hypot(OW.player.x-it.x,OW.player.y-it.y)<1.3){
+   ctx.font="700 10px system-ui";ctx.fillStyle="#fff";ctx.fillText("Toca RECOGER",p.x,p.y-OW.tile*.35);
+  }
+ });
+ /* Personajes y jugador. */
+ var chispa=OW_NPCS[0],rulo=OW_NPCS[1];
+ owCharacter(chispa.x,chispa.y,"#F59E0B","#FDE68A","Chispa",false,t);
+ owCharacter(rulo.x,rulo.y,"#8C6FF0","#D8CCFF","Rulo",false,t);
+ if(OW.step===0||OW.step===1||OW.step===2||OW.step===3){
+  var cp=owProject(chispa.x+.5,chispa.y+.5,1.15);
+  ctx.fillStyle="#FFE082";ctx.beginPath();ctx.arc(cp.x,cp.y,OW.tile*.16,0,7);ctx.fill();
+  ctx.fillStyle="#5B4612";ctx.font="700 12px system-ui";ctx.textAlign="center";ctx.fillText("!",cp.x,cp.y+4);
+ }
+ owCharacter(OW.player.x,OW.player.y,"#17A9C4","#C9F6EF","Valentino",true,t);
+ /* Señal visual de la pasarela. */
+ if(!OW.bridgeBuilt){
+  var bp=owProject(7.5,7.5,.2);ctx.fillStyle="rgba(255,253,247,.9)";ctx.fillRect(bp.x-35,bp.y-OW.tile*.8,70,18);
+  ctx.fillStyle="#24516B";ctx.font="700 10px system-ui";ctx.textAlign="center";ctx.fillText("PUENTE",bp.x,bp.y-OW.tile*.8+12);
+ }
+ /* Etiqueta de bienvenida / objetivos cercanos. */
+ var label=OW.step===0?"BUSCA A CHISPA":OW.step===1?"RECOGE LOS MATERIALES":OW.step===2?"VUELVE CON CHISPA":OW.step===3?"CONSTRUYE EL PUENTE":OW.step===4?"ENCUENTRA A RULO":"¡CIUDAD CONECTADA!";
+ ctx.fillStyle="rgba(11,79,122,.76)";ctx.fillRect(W*.5-95,H*.80,190,22);
+ ctx.fillStyle="#fff";ctx.font="700 11px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(label,W*.5,H*.80+11);
+}
+
 /* ================= PWA ================= */
 var deferredPrompt=null;
 function makeIcon(size){var c=document.createElement("canvas");c.width=c.height=size;var x=c.getContext("2d");
@@ -2135,6 +2604,7 @@ function installGame(){AU.sfx("click");
 /* ================= ENTRADA ================= */
 function bindInput(){
  function down(e){AU.unlock();VOX.warm();G.touches++;
+  if(OW.active){openWorldTap(e);if(e.cancelable)e.preventDefault();return;}
   if(G.mode!=="game"||G.paused||G.over)return;
   if(G.flight){useAbility();return;}
   if(!G.loaded)return;
@@ -2160,9 +2630,12 @@ function bindInput(){
  cv.addEventListener("contextmenu",function(e){e.preventDefault();});
  window.addEventListener("pointerdown",function(){AU.unlock();VOX.warm();},true);
  window.addEventListener("keydown",function(e){
+  if(OW.active){var k=e.key.toLowerCase();if(["arrowup","w"].indexOf(k)>=0){OW.keys.up=true;e.preventDefault();}if(["arrowdown","s"].indexOf(k)>=0){OW.keys.down=true;e.preventDefault();}if(["arrowleft","a"].indexOf(k)>=0){OW.keys.left=true;e.preventDefault();}if(["arrowright","d"].indexOf(k)>=0){OW.keys.right=true;e.preventDefault();}if(k==="e"||k===" "){openWorldInteract();e.preventDefault();}return;}
   if(e.key==="Escape"&&G.mode==="game")togglePause();
   if(e.key==="m"||e.key==="M")toggleMute();
   if((e.key==="r"||e.key==="R")&&G.mode==="game")startLevel(G.level,G.pathNode,G.party);});
+ window.addEventListener("keyup",function(e){if(!OW.active)return;var k=e.key.toLowerCase();if(["arrowup","w"].indexOf(k)>=0)OW.keys.up=false;if(["arrowdown","s"].indexOf(k)>=0)OW.keys.down=false;if(["arrowleft","a"].indexOf(k)>=0)OW.keys.left=false;if(["arrowright","d"].indexOf(k)>=0)OW.keys.right=false;});
+ window.addEventListener("blur",function(){if(OW.keys)OW.keys={up:false,down:false,left:false,right:false};});
  window.addEventListener("resize",function(){sizeCanvas();applyFraming();});
  window.addEventListener("orientationchange",function(){setTimeout(function(){sizeCanvas();applyFraming();},260);});
  document.addEventListener("visibilitychange",function(){
@@ -2205,6 +2678,7 @@ function frame(now){requestAnimationFrame(frame);
    var tx=sx(G.loaded.x),ty=sy(G.loaded.y);
    $("tutHand").style.left=tx+"px";$("tutHand").style.top=(ty+26)+"px";}}
  else $("dragHint").classList.remove("on");
+ if(OW.active)updateOpenWorld(dtR);
  updateFX(dtR);
  if(G.mode!=="game")G.camT=CX+Math.sin(t*.12)*Math.min(2,(LV.maxX-LV.minX)*.04);
  else if(!G.flight)G.camT=CX;
@@ -2256,6 +2730,16 @@ function bindUI(){
  $("buildReset").addEventListener("click",function(){BUILDER.placed={};$("buildStatus").textContent="Construcción limpia. ¡Inténtalo otra vez!";renderBuilder();});
  $("buildCheck").addEventListener("click",checkBuilder);
  $("buildNext").addEventListener("click",nextBuilder);
+ $("owBack").addEventListener("click",leaveOpenWorld);
+ $("owAction").addEventListener("click",openWorldInteract);
+ $("owQuizClose").addEventListener("click",function(){$("owQuiz").classList.remove("on");});
+ $("owBuildClose").addEventListener("click",function(){$("owBuildPanel").classList.remove("on");});
+ $("owBuildReset").addEventListener("click",function(){OW.placed=["","","","",""];renderOpenWorldBuild();AU.sfx("click");});
+ $("owBuildCheck").addEventListener("click",checkOpenWorldBridge);
+ $("owVictoryContinue").addEventListener("click",function(){$("owVictory").classList.remove("on");OW.active=true;showScreen("scr-openworld");VOX.say("¡La ciudad es tuya! Puedes seguir explorando y recoger más descubrimientos.");});
+ $("owVictoryMap").addEventListener("click",leaveOpenWorld);
+ document.querySelectorAll("[data-ow-dir]").forEach(function(b){var dir=b.getAttribute("data-ow-dir");function set(e,on){if(e){e.preventDefault();if(b.setPointerCapture&&on)try{b.setPointerCapture(e.pointerId);}catch(x){}}OW.keys[dir]=on;b.classList.toggle("down",on);}
+  b.addEventListener("pointerdown",function(e){set(e,true);});b.addEventListener("pointerup",function(e){set(e,false);});b.addEventListener("pointercancel",function(e){set(e,false);});b.addEventListener("lostpointercapture",function(e){set(e,false);});});
  $("abilityBtn").addEventListener("click",function(){AU.unlock();useAbility();});
  $("btnPause").addEventListener("click",togglePause);
  $("btnResume").addEventListener("click",togglePause);
@@ -2295,7 +2779,7 @@ function bindUI(){
  $("btnAdultClose").addEventListener("click",function(){$("mod-adult").classList.remove("on");});
  $("btnResetNo").addEventListener("click",function(){$("mod-adult").classList.remove("on");});
  $("btnResetYes").addEventListener("click",function(){
-  try{["valentino_adventure_v13","valentino_adventure_v12","valentino_adventure_v11","valentino_adventure_v10","valentino_adventure_v9","valentino_adventure_v8","valentino_adventure_v7","valentino_adventure_v6","valentino_adventure_v5","valentino_adventure_v4","valentino_adventure_v3","valentino_adventure_v2","valentino_progress"].forEach(function(k){localStorage.removeItem(k);});}catch(e){}
+  try{["valentino_adventure_v14","valentino_adventure_v13","valentino_adventure_v12","valentino_adventure_v11","valentino_adventure_v10","valentino_adventure_v9","valentino_adventure_v8","valentino_adventure_v7","valentino_adventure_v6","valentino_adventure_v5","valentino_adventure_v4","valentino_adventure_v3","valentino_adventure_v2","valentino_progress"].forEach(function(k){localStorage.removeItem(k);});}catch(e){}
   S=defSave();persist();$("mod-adult").classList.remove("on");syncSettings();setMuteIcons();
   goHome();say("Listo. Empezamos una aventura nueva.");});
  setMuteIcons();syncSettings();}
