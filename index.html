@@ -362,13 +362,14 @@ select{font-family:inherit;font-weight:600;font-size:13.5px;padding:8px 11px;bor
 /* Mundo de los Inventores */
 #scr-builder{background:linear-gradient(180deg,#8ee2ff 0%,#c9f4d2 58%,#f6e8b9 100%);padding-bottom:env(safe-area-inset-bottom)}
 .builderWrap{width:min(100%,900px);flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:8px 14px 18px;overflow:auto}
+.builderWrap>*{flex-shrink:0}
 .builderIntro,.builderBoard,.builderPalette{background:rgba(255,253,247,.94);border:3px solid #fff;border-radius:22px;box-shadow:var(--sh);padding:12px}
 .builderIntro h2{font-size:clamp(20px,4vw,28px);margin-bottom:4px}.builderIntro p{font-size:clamp(13px,2.5vw,17px);line-height:1.35}
-.builderMeta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.builderGrid{display:grid;grid-template-columns:repeat(3,minmax(62px,1fr));gap:8px;width:min(100%,420px);margin:8px auto}
+.builderMeta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.builderGrid{display:grid;grid-template-columns:repeat(var(--build-cols,3),minmax(0,1fr));gap:8px;width:min(100%,520px);margin:8px auto}
 .buildSlot{aspect-ratio:1;border:3px dashed #b6c6d4;border-radius:15px;background:linear-gradient(145deg,#f1f7fb,#dfeaf2);font-size:clamp(26px,7vw,42px);display:flex;align-items:center;justify-content:center;min-height:58px;box-shadow:inset 0 -4px rgba(25,55,80,.08)}
 .buildSlot.target{border-color:#f4b72e;background:#fff5c9}.buildSlot.filled{border-style:solid;border-color:#64b96a;background:#e3f8df}.buildSlot.correct{outline:4px solid #65c76c}
 .builderPalette{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.buildMat{border:3px solid #d6e2eb;background:#fff;border-radius:16px;padding:9px 12px;min-height:56px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:7px}.buildMat.selected{border-color:#f0ad24;background:#fff0bd;box-shadow:0 0 0 3px rgba(255,201,60,.25)}
-.builderActions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.builderStatus{text-align:center;font-weight:700;min-height:24px;color:#24506b}
+.builderActions{position:sticky;bottom:0;z-index:10;width:100%;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:8px;border-radius:18px;background:rgba(201,244,210,.96);box-shadow:0 -4px 14px rgba(16,42,74,.18);backdrop-filter:blur(8px)}.builderStatus{text-align:center;font-weight:700;min-height:24px;color:#24506b}
 @media(max-height:700px){.builderWrap{gap:6px;padding-top:4px}.builderIntro,.builderBoard,.builderPalette{padding:8px}.builderGrid{width:min(100%,340px);gap:5px}.buildSlot{min-height:48px}}
 
 
@@ -853,7 +854,7 @@ var PATH=[
  {type:"build",buildLevel:4,name:"La Ciudad de Valentino",icon:"🏙️",desc:"Diseña una pequeña ciudad combinando todo lo aprendido."},
  {type:"open",name:"Ciudad de los Inventores",icon:"🌆",desc:"Explora libremente, reúne materiales y construye un puente hacia el observatorio."}];
 var BUILD_LEVELS=[
- {name:"El Puente de los Inventores",intro:"Construye un puente de madera colocando las tres piezas en los espacios iluminados.",learn:"Patrones y secuencias",target:{3:"wood",4:"wood",5:"wood"},palette:["wood","stone"],reward:{coins:35,xp:25}},
+ {name:"El Puente de los Inventores",intro:"Construye el puente: coloca una piedra en cada extremo y tres tablas de madera juntas en el centro.",learn:"Patrones y secuencias",target:{0:"stone",1:"wood",2:"wood",3:"wood",4:"stone"},palette:["wood","stone"],reward:{coins:35,xp:25},slots:5,columns:5},
  {name:"La Torre Equilibrada",intro:"Apila tres bloques de piedra en línea recta. ¡Uno encima del otro!",learn:"Orden, altura y equilibrio",target:{1:"stone",4:"stone",7:"stone"},palette:["stone","wood"],reward:{coins:40,xp:30}},
  {name:"La Casa de las Formas",intro:"Construye dos paredes y coloca el techo en la parte de arriba.",learn:"Geometría y formas",target:{3:"wood",4:"wood",1:"roof"},palette:["wood","roof","glass"],reward:{coins:45,xp:35}},
  {name:"El Robot de los Números",intro:"Completa el robot: cabeza arriba, cuerpo en el centro y dos brazos a los lados.",learn:"Conteo y orientación espacial",target:{1:"glass",3:"stone",4:"wood",5:"stone",7:"glass"},palette:["wood","stone","glass"],reward:{coins:50,xp:40}},
@@ -1915,13 +1916,13 @@ function renderBuilder(){
  $("buildTitle").textContent=L.name;$("buildIntro").textContent=L.intro;
  $("buildLearn").textContent="🧠 "+L.learn;$("buildReward").textContent="🪙 "+L.reward.coins+" monedas";
  $("buildProgress").textContent=(BUILDER.level+1)+" / "+BUILD_LEVELS.length;
- $("buildStatus").textContent=BUILDER.done?"¡Construcción completada!":"Elige una pieza y toca un espacio para colocarla.";
- var grid=$("buildGrid");grid.innerHTML="";
- for(var i=0;i<9;i++)(function(idx){var b=document.createElement("button");b.className="buildSlot"+(L.target[idx]||L.target[String(idx)]?" target":"");
+ $("buildStatus").textContent=BUILDER.done?"¡Construcción completada!":"Elige una pieza y toca un espacio vacío. Toca una pieza puesta para quitarla.";
+ var grid=$("buildGrid");grid.innerHTML="";grid.style.setProperty("--build-cols",L.columns||3);
+ for(var i=0;i<(L.slots||9);i++)(function(idx){var b=document.createElement("button");b.className="buildSlot"+(L.target[idx]||L.target[String(idx)]?" target":"");
   var val=BUILDER.placed[idx];b.textContent=val?(BUILD_MATS[val].icon):((L.target[idx]||L.target[String(idx)])?"✨":"");
   if(val)b.classList.add("filled");if(val&&(L.target[idx]||L.target[String(idx)])===val)b.classList.add("correct");
-  b.setAttribute("aria-label","Espacio "+(idx+1)+(val?", "+BUILD_MATS[val].label:" vacío"));
-  b.onclick=function(){if(BUILDER.done)return;BUILDER.placed[idx]=BUILDER.selected;renderBuilder();};grid.appendChild(b);
+  b.setAttribute("aria-label",val?"Espacio "+(idx+1)+", "+BUILD_MATS[val].label+". Toca para quitar.":"Espacio "+(idx+1)+" vacío. Toca para poner "+BUILD_MATS[BUILDER.selected].label+".");
+  b.onclick=function(){if(BUILDER.done)return;if(BUILDER.placed[idx])delete BUILDER.placed[idx];else BUILDER.placed[idx]=BUILDER.selected;renderBuilder();};grid.appendChild(b);
  })(i);
  var pal=$("buildPalette");pal.innerHTML="";
  L.palette.forEach(function(mat){var b=document.createElement("button");b.className="buildMat"+(BUILDER.selected===mat?" selected":"");
