@@ -2322,7 +2322,7 @@ function openWorldBlocked(x,y){
  return false;
 }
 function updateOpenWorld(dt){
- var ix=(OW.keys.right?1:0)-(OW.keys.left?1:0),iy=(OW.keys.down?1:0)-(OW.keys.up?1:0);
+ var ix=(OW.keys.right?1:0)-(OW.keys.left?1:0)+(OW.keys.down?1:0)-(OW.keys.up?1:0),iy=(OW.keys.left?1:0)-(OW.keys.right?1:0)+(OW.keys.down?1:0)-(OW.keys.up?1:0);
  if(OW.target&&ix===0&&iy===0){
   ix=OW.target.x-OW.player.x;iy=OW.target.y-OW.player.y;
   if(Math.hypot(ix,iy)<.18){OW.target=null;ix=iy=0;}
