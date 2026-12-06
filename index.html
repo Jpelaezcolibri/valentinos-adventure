@@ -1174,7 +1174,7 @@ function loadSave(){try{
   if(d.skills)Object.keys(S.skills).forEach(function(k){if(d.skills[k])S.skills[k]={ok:d.skills[k].ok|0,try:d.skills[k].try|0};});
   S.stars=(d.stars||b.stars).slice(0,5);while(S.stars.length<5)S.stars.push(0);
   S.best=(d.best||b.best).slice(0,5);while(S.best.length<5)S.best.push(0);
-  var savedPath=d.path|0;if(savedPath>=9)savedPath=(d.machineWorld&&d.machineWorld.completedA1)?10:9;S.path=clamp(savedPath,0,PATH.length);
+  var savedPath=d.path|0;if(savedPath>=9)savedPath=(d.machineWorld&&d.machineWorld.worldDone)?10:9;S.path=clamp(savedPath,0,PATH.length);
   S.buildDone=(Array.isArray(d.buildDone)?d.buildDone:b.buildDone).slice(0,5);while(S.buildDone.length<5)S.buildDone.push(false);
   ensureOpenWorldSave();ensureMachineWorldSave();
  }
@@ -2369,7 +2369,7 @@ function awardMachineLevel(info){
  var coins=[0,35,50,65][level],xp=[0,25,35,45][level];
  if(level===3&&info.time>0){coins+=info.time<=25?20:info.time<=40?10:0;}
  grant({coins:coins,xp:xp});
- if(level===1){trackSkill("compose",true);if(MW.pathNode!=null)S.path=Math.max(S.path,MW.pathNode+1);}
+ if(level===1)trackSkill("compose",true);if(level===3&&MW.pathNode!=null)S.path=Math.max(S.path,MW.pathNode+1);
  S.machineWorld.stage=Math.max(S.machineWorld.stage,Math.min(3,level+1));
  persist();checkBadges();
 }
@@ -2431,7 +2431,7 @@ function updateMachineWorld(dt){
  if(MW.testOk){var p=clamp(MW.testTime/2.8,0,1);MW.ticoX=start+(goal-start)*p;
   if(p>=1){MW.testing=false;MW.ticoX=goal;
    if(!S.machineWorld.completedA1){S.machineWorld.completedA1=true;S.machineWorld.unlocked=["ramp"];S.xp+=8;trackSkill("compose",true);}
-   if(MW.pathNode!=null)S.path=Math.max(S.path,MW.pathNode+1);persist();
+   persist();
    MW.completedA1=true;MW.result=true;$("mwTry").disabled=false;$("mwTry").textContent="A1 completado";$("mwProgress").textContent="A1 ✓";$("mwResult").classList.add("on");
    VOX.say("¡Tico cruzó! El puente cubrió los seis cuadritos y una luz volvió a encenderse en Ciudad Tuerca.");}
  }else{var stop=L.gapX-L.cell*.42,p2=clamp(MW.testTime/1.35,0,1);MW.ticoX=start+(stop-start)*p2;
