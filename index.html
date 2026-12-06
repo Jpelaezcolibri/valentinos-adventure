@@ -1921,7 +1921,7 @@ function renderMap(){$("mapStars").textContent=totalStars();var wrap=$("pathWrap
  PATH.forEach(function(n,idx){var state=idx<S.path?"done":(idx===S.path?"current":"locked");
   var node=document.createElement("div");
   node.className="pnode "+(n.type==="boss"?"boss":(n.type==="gate"?"gate":(n.type==="open"?"open":((n.type==="build"||n.type==="machine")?"build":"battle"))))+" "+state;
-  var tag=n.type==="machine"?'<span class="ptag j">MUNDO 2</span>':(n.type==="open"?'<span class="ptag j">MUNDO ABIERTO</span>':(n.type==="build"?'<span class="ptag j">CONSTRUCCIÓN</span>':(n.type==="battle"?'<span class="ptag b">BATALLA</span>':(n.type==="boss"?'<span class="ptag j">JEFE FINAL</span>':'<span class="ptag g">MISIÓN</span>')))));
+  var tag=n.type==="machine"?'<span class="ptag j">MUNDO 2</span>':(n.type==="open"?'<span class="ptag j">MUNDO ABIERTO</span>':(n.type==="build"?'<span class="ptag j">CONSTRUCCIÓN</span>':(n.type==="battle"?'<span class="ptag b">BATALLA</span>':(n.type==="boss"?'<span class="ptag j">JEFE FINAL</span>':'<span class="ptag g">MISIÓN</span>'))));
   var st="";
   if(n.type==="machine"){st='<div class="ps">'+(S.machineWorld.completedA1?"✔ A1 completado":"🔧 Reto A1 · puente de seis espacios")+'</div>';}
   else if(n.type==="build"){st='<div class="ps">'+(S.buildDone[n.buildLevel]?"✔ Construido":"🧱 Por construir")+'</div>';}
