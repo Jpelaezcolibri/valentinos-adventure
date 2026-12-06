@@ -376,7 +376,7 @@ select{font-family:inherit;font-weight:600;font-size:13.5px;padding:8px 11px;bor
 /* Planeta de las Máquinas · recorrido 3D por etapas */
 #scr-machineworld{background:#17394d;overflow:hidden;touch-action:none}
 #w3canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;touch-action:none}
-#w3look{position:absolute;right:0;bottom:0;width:58vw;height:66vh;z-index:2;touch-action:none}
+#w3look{position:absolute;right:0;bottom:0;width:58vw;height:66vh;z-index:2;touch-action:none;cursor:grab}
 .w3Hud{position:absolute;top:calc(8px + env(safe-area-inset-top));left:9px;right:9px;z-index:10;display:flex;align-items:flex-start;gap:7px;pointer-events:none}
 .w3Hud>*{pointer-events:auto}
 .w3Hud .ib{width:44px;height:44px;min-width:44px}
@@ -705,7 +705,7 @@ select{font-family:inherit;font-weight:600;font-size:13.5px;padding:8px 11px;bor
 
 <div class="scr" id="scr-machineworld" aria-label="Planeta de las Máquinas, aventura 3D">
  <canvas id="w3canvas" aria-label="Vista en primera persona del Planeta de las Máquinas"></canvas>
- <div id="w3look" aria-label="Desliza para mover la cámara"></div>
+ <div id="w3look" aria-label="Arrastra o desliza para mirar alrededor"></div>
  <header class="w3Hud">
   <button class="ib" id="w3exit" aria-label="Volver al mapa">↩️</button>
   <div class="w3Status">
@@ -717,7 +717,7 @@ select{font-family:inherit;font-weight:600;font-size:13.5px;padding:8px 11px;bor
  </header>
  <div id="w3goal">Etapa 1/3: cubre las seis casillas del puente.</div>
  <div id="w3waypoint">⬅ Chispa</div>
- <div class="w3Help">Joystick / WASD para caminar · desliza para mirar · E para interactuar</div>
+ <div class="w3Help">Joystick o WASD para moverte · arrastra para mirar alrededor · Interactuar o E</div>
  <div id="w3perf">WebGL · preparando</div><div id="w3lockHint">Mueve el ratón para mirar</div>
  <button id="w3mouse" class="b sm ghost" aria-label="Activar control del ratón">🖱️ Mirar</button>
  <div id="w3prompt"><span id="w3promptName">Chispa</span><span id="w3actIcon">💬</span><span id="w3actLabel">Hablar</span></div>
@@ -2378,7 +2378,7 @@ function startMachineWorld(pathNode){
  showScreen("scr-machineworld");$("w3money").textContent="🪙 "+S.coins;
  if(!window.ValentinoWorld3D){showScreen("scr-map");say("No se pudo cargar el mundo 3D. Vuelve a intentarlo cuando el juego tenga conexión.");return;}
  window.ValentinoWorld3D.mountWorld({
-  progress:S.machineWorld,
+  progress:Object.assign({},S.machineWorld,{a1Done:!!S.machineWorld.completedA1,tries:S.machineWorld.attempts|0}),
   saveProgress:function(p){S.machineWorld.completedA1=!!p.a1Done;S.machineWorld.attempts=clamp(p.tries|0,0,9999);S.machineWorld.stage=clamp(p.stage|0,1,3);S.machineWorld.speedRank=clamp(p.speedRank|0,0,3);S.machineWorld.collected=Array.isArray(p.collected)?p.collected.slice():[];S.machineWorld.worldDone=!!p.worldDone;S.machineWorld.bestTime=Math.max(0,Number(p.bestTime)||0);if(Array.isArray(p.grid)&&p.grid.length===6)S.machineWorld.grid=p.grid.slice();persist();},
   getCoins:function(){return S.coins|0;},
   spendCoins:function(cost){if(S.coins<cost)return false;S.coins-=cost;persist();$("w3money").textContent="🪙 "+S.coins;return true;},
