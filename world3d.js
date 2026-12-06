@@ -254,7 +254,7 @@ function mountWorld(opts){
   tico:{x:0,z:4.6,y:0,walking:false,phase:0,stop:-1,mood:0},
   chispa:{x:-3.4,z:6.6,y:0,phase:0},
   gate:0,gearSpeed:0.5,lit:!!(saved.a1Done||saved.completedA1),
-  px:0,py:1.15,pz:11,yaw:0,pitch:-0.06,cameraMode:saved.cameraMode==="third"?"third":"first",cameraDistance:clamp(Number(saved.cameraDistance)||4.2,2.8,8.5),avatarYaw:0,vy:0,onGround:true,
+  px:0,py:1.15,pz:11,yaw:0,pitch:-0.06,cameraMode:saved.cameraMode==="third"?"third":"first",cameraDistance:clamp(Number(saved.cameraDistance)||4.2,2.8,8.5),avatarYaw:Math.PI,vy:0,onGround:true,
   bob:0,near:null,build:false,time:0,dpr:Math.min(window.devicePixelRatio||1,1.35),
   fps:60,frames:0,acc:0,slow:0,sayT:0};
  if(st.a1){if(gridGap(st.grid)>=0){gridPut(st.grid,1,0,5);gridPut(st.grid,2,5,1);}st.stage=Math.max(2,st.stage);st.gate=1;st.gearSpeed=2.2;}
@@ -492,7 +492,7 @@ function mountWorld(opts){
   var len=Math.hypot(fx,fz);
   if(len>0.001){fx/=Math.max(1,len);fz/=Math.max(1,len);
    var sy=Math.sin(st.yaw),cy=Math.cos(st.yaw),wx=fx*cy+fz*sy,wz=-fx*sy+fz*cy,sp=3.1*(1+st.speedRank*.08)*dt;
-   tryMove(wx*sp,wz*sp);st.bob+=dt*9;}
+   tryMove(wx*sp,wz*sp);if(st.cameraMode==="third"&&(Math.abs(wx)+Math.abs(wz)>0.0001))st.avatarYaw=Math.atan2(wx,wz);st.bob+=dt*9;}
   else st.bob+=dt*1.6;
   var gy=groundY(st.px,st.pz);
   st.vy-=11*dt;st.py+=st.vy*dt;
@@ -540,7 +540,7 @@ function mountWorld(opts){
   drawChar(meshes.tico,t.x,t.z,groundY(t.x,t.z),t.walking?0:(t.z<0?Math.PI:0),t.phase,t.walking,t.mood);
   var chYaw=Math.atan2(st.px-st.chispa.x,st.pz-st.chispa.z);
   drawChar(meshes.chispa,st.chispa.x,st.chispa.z,0,chYaw,st.chispa.phase,false,st.a1?2:0);
-  if(st.cameraMode==="third")drawChar(meshes.player,st.px,st.pz,groundY(st.px,st.pz),st.yaw,st.time*8,len>0.01,0);
+  if(st.cameraMode==="third")drawChar(meshes.player,st.px,st.pz,groundY(st.px,st.pz),st.avatarYaw,st.time*8,len>0.01,0);
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
   draw(meshes.shadow,ident,false,0);
   draw(meshes.water,ident,true,st.lit?0.08:0);
