@@ -713,11 +713,12 @@ select{font-family:inherit;font-weight:600;font-size:13.5px;padding:8px 11px;bor
    <div class="w3Meta"><span id="w3level">Etapa 1 / 3</span><span id="w3money">🪙 0</span><span id="w3speed">Velocidad 1.00×</span><span id="w3timer">⏱ Carrera</span></div>
   </div>
   <button class="b amber" id="w3upgrade" aria-label="Mejorar velocidad">🚀 Mejorar</button>
+  <button class="ib" id="w3camera" aria-label="Cambiar a tercera persona">3ª</button>
   <button class="ib" id="w3mute" aria-label="Silenciar">🔊</button>
  </header>
  <div id="w3goal">Etapa 1/3: cubre las seis casillas del puente.</div>
  <div id="w3waypoint">⬅ Chispa</div>
- <div class="w3Help">Joystick o WASD para moverte · arrastra para mirar alrededor · Interactuar o E</div>
+ <div class="w3Help">V o botón 3ª: cambiar cámara · arrastra para mirar · rueda/pellizco: zoom en 3ª</div>
  <div id="w3perf">WebGL · preparando</div><div id="w3lockHint">Mueve el ratón para mirar</div>
  <button id="w3mouse" class="b sm ghost" aria-label="Activar control del ratón">🖱️ Mirar</button>
  <div id="w3prompt"><span id="w3promptName">Chispa</span><span id="w3actIcon">💬</span><span id="w3actLabel">Hablar</span></div>
@@ -1178,7 +1179,7 @@ function loadSave(){try{
   ensureOpenWorldSave();ensureMachineWorldSave();
  }
 }catch(e){S=defSave();}}
-function ensureMachineWorldSave(){var d=S.machineWorld||{},done=!!d.completedA1;S.machineWorld={completedA1:done,attempts:clamp(d.attempts|0,0,9999),unlocked:Array.isArray(d.unlocked)?d.unlocked.filter(function(x){return typeof x==="string";}):[],stage:clamp(done?Math.max(2,d.stage|0):((d.stage|0)||1),1,3),speedRank:clamp(d.speedRank|0,0,3),collected:Array.isArray(d.collected)?d.collected.filter(function(x){return /^gear-[123]$/.test(x);}):[],worldDone:!!d.worldDone,bestTime:isFinite(d.bestTime)?Math.max(0,d.bestTime):0,rewardedLevels:Array.isArray(d.rewardedLevels)?d.rewardedLevels.filter(function(x){return [1,2,3].indexOf(x)>=0;}):[],grid:Array.isArray(d.grid)&&d.grid.length===6?d.grid.slice():[0,0,0,0,0,0]};}
+function ensureMachineWorldSave(){var d=S.machineWorld||{},done=!!d.completedA1;S.machineWorld={completedA1:done,attempts:clamp(d.attempts|0,0,9999),unlocked:Array.isArray(d.unlocked)?d.unlocked.filter(function(x){return typeof x==="string";}):[],stage:clamp(done?Math.max(2,d.stage|0):((d.stage|0)||1),1,3),speedRank:clamp(d.speedRank|0,0,3),collected:Array.isArray(d.collected)?d.collected.filter(function(x){return /^gear-[123]$/.test(x);}):[],worldDone:!!d.worldDone,bestTime:isFinite(d.bestTime)?Math.max(0,d.bestTime):0,cameraMode:d.cameraMode==="third"?"third":"first",cameraDistance:clamp(Number(d.cameraDistance)||4.2,2.8,8.5),rewardedLevels:Array.isArray(d.rewardedLevels)?d.rewardedLevels.filter(function(x){return [1,2,3].indexOf(x)>=0;}):[],grid:Array.isArray(d.grid)&&d.grid.length===6?d.grid.slice():[0,0,0,0,0,0]};}
 function ensureOpenWorldSave(){
  S.v=14;
  var d=S.openWorld||{};S.openWorld={step:clamp(d.step|0,0,5),wood:clamp(d.wood|0,0,5),stone:clamp(d.stone|0,0,2),got:Array.isArray(d.got)?d.got.filter(function(x){return typeof x==="string";}):[],bridgeBuilt:!!d.bridgeBuilt,completed:!!d.completed,rewarded:!!d.rewarded,player:{x:clamp(d.player&&isFinite(d.player.x)?d.player.x:7.5,1,14),y:clamp(d.player&&isFinite(d.player.y)?d.player.y:13.5,1,14)}};
@@ -2379,7 +2380,7 @@ function startMachineWorld(pathNode){
  if(!window.ValentinoWorld3D){showScreen("scr-map");say("No se pudo cargar el mundo 3D. Vuelve a intentarlo cuando el juego tenga conexión.");return;}
  window.ValentinoWorld3D.mountWorld({
   progress:Object.assign({},S.machineWorld,{a1Done:!!S.machineWorld.completedA1,tries:S.machineWorld.attempts|0}),
-  saveProgress:function(p){S.machineWorld.completedA1=!!p.a1Done;S.machineWorld.attempts=clamp(p.tries|0,0,9999);S.machineWorld.stage=clamp(p.stage|0,1,3);S.machineWorld.speedRank=clamp(p.speedRank|0,0,3);S.machineWorld.collected=Array.isArray(p.collected)?p.collected.slice():[];S.machineWorld.worldDone=!!p.worldDone;S.machineWorld.bestTime=Math.max(0,Number(p.bestTime)||0);if(Array.isArray(p.grid)&&p.grid.length===6)S.machineWorld.grid=p.grid.slice();persist();},
+  saveProgress:function(p){S.machineWorld.completedA1=!!p.a1Done;S.machineWorld.attempts=clamp(p.tries|0,0,9999);S.machineWorld.stage=clamp(p.stage|0,1,3);S.machineWorld.speedRank=clamp(p.speedRank|0,0,3);S.machineWorld.collected=Array.isArray(p.collected)?p.collected.slice():[];S.machineWorld.worldDone=!!p.worldDone;S.machineWorld.bestTime=Math.max(0,Number(p.bestTime)||0);S.machineWorld.cameraMode=p.cameraMode==="third"?"third":"first";S.machineWorld.cameraDistance=clamp(Number(p.cameraDistance)||4.2,2.8,8.5);if(Array.isArray(p.grid)&&p.grid.length===6)S.machineWorld.grid=p.grid.slice();persist();},
   getCoins:function(){return S.coins|0;},
   spendCoins:function(cost){if(S.coins<cost)return false;S.coins-=cost;persist();$("w3money").textContent="🪙 "+S.coins;return true;},
   voice:function(t){VOX.say(t);},
